@@ -13,20 +13,31 @@ const STATUS_COLOR = {
 	error: "danger",
 } as const;
 
-function SizeChange({ before, after }: { before: number; after: number }) {
+function SizeChange({
+	before,
+	after,
+	comparable,
+}: {
+	before: number;
+	after: number;
+	comparable: boolean;
+}) {
 	const intl = useIntl();
 	const delta = (after - before) / before;
 	return (
 		<span className="font-mono text-muted text-xs">
-			{formatBytes(before)} → {formatBytes(after)}{" "}
-			<span className={delta <= 0 ? "text-success" : "text-warning"}>
-				({delta > 0 ? "+" : ""}
-				{intl.formatNumber(delta, {
-					style: "percent",
-					maximumFractionDigits: 0,
-				})}
-				)
-			</span>
+			{formatBytes(before)} → {formatBytes(after)}
+			{comparable && (
+				<span className={delta <= 0 ? "text-success" : "text-warning"}>
+					{" "}
+					({delta > 0 ? "+" : ""}
+					{intl.formatNumber(delta, {
+						style: "percent",
+						maximumFractionDigits: 0,
+					})}
+					)
+				</span>
+			)}
 		</span>
 	);
 }
@@ -39,7 +50,13 @@ function stripExtension(name: string): string {
 	return name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
 }
 
-function QueueRow({ item }: { item: BatchItem }) {
+function QueueRow({
+	item,
+	sizesComparable,
+}: {
+	item: BatchItem;
+	sizesComparable: boolean;
+}) {
 	const intl = useIntl();
 	// Tools throw message ids (e.g. "pdf.error.password") for errors the user
 	// can act on; anything else is shown as the browser reported it.
@@ -77,7 +94,11 @@ function QueueRow({ item }: { item: BatchItem }) {
 				</p>
 				{item.status === "done" ? (
 					<span className="flex flex-wrap gap-x-2">
-						<SizeChange before={item.file.size} after={totalSize(item)} />
+						<SizeChange
+							before={item.file.size}
+							after={totalSize(item)}
+							comparable={sizesComparable}
+						/>
 						{item.results.length > 1 && (
 							<span className="font-mono text-accent-soft-foreground text-xs">
 								<FormattedMessage
@@ -248,7 +269,11 @@ export function FileQueue({
 			</ProgressBar>
 			<ul className="flex max-h-[32rem] flex-col divide-y divide-separator overflow-y-auto">
 				{items.map((item) => (
-					<QueueRow key={item.id} item={item} />
+					<QueueRow
+						key={item.id}
+						item={item}
+						sizesComparable={sizesComparable}
+					/>
 				))}
 			</ul>
 		</section>
