@@ -7,6 +7,7 @@ import { Eyebrow } from "../components/Eyebrow";
 import { PageMeta } from "../components/PageMeta";
 import { Reveal } from "../components/Reveal";
 import { useLocalePath } from "../i18n/locale";
+import { useFavorites } from "../lib/favorites";
 import { useCycle } from "../lib/motion";
 import {
 	COMPRESS_TOOL,
@@ -122,6 +123,23 @@ function TileArt() {
 	);
 }
 
+function ToolGrid({ labelId, tools }: { labelId: string; tools: Tool[] }) {
+	return (
+		<div className="flex flex-col gap-3">
+			<Reveal>
+				<p className="eyebrow text-[0.6875rem] text-muted">
+					<FormattedMessage id={labelId} />
+				</p>
+			</Reveal>
+			<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+				{tools.map((tool, index) => (
+					<ToolCard key={tool.id} tool={tool} delay={index * 90} />
+				))}
+			</div>
+		</div>
+	);
+}
+
 function ToolSpotlight({ tool }: { tool: Tool }) {
 	const localize = useLocalePath();
 	return (
@@ -176,6 +194,7 @@ function rise(delay: number) {
 
 export function HomePage() {
 	const localize = useLocalePath();
+	const { favorites } = useFavorites();
 	return (
 		<div className="flex flex-col gap-24">
 			<PageMeta page="home" />
@@ -235,6 +254,10 @@ export function HomePage() {
 				</div>
 			</section>
 
+			{favorites.length > 0 && (
+				<ToolGrid labelId="nav.pinned" tools={favorites} />
+			)}
+
 			<section
 				className="grid animate-rise gap-4 lg:grid-cols-5"
 				style={rise(600)}
@@ -261,20 +284,11 @@ export function HomePage() {
 					</h2>
 				</Reveal>
 				{TOOL_GROUPS.map((group) => (
-					<div key={group} className="flex flex-col gap-3">
-						<Reveal>
-							<p className="eyebrow text-[0.6875rem] text-muted">
-								<FormattedMessage id={`nav.group.${group}`} />
-							</p>
-						</Reveal>
-						<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-							{TOOLS.filter((tool) => tool.group === group).map(
-								(tool, index) => (
-									<ToolCard key={tool.id} tool={tool} delay={index * 90} />
-								),
-							)}
-						</div>
-					</div>
+					<ToolGrid
+						key={group}
+						labelId={`nav.group.${group}`}
+						tools={TOOLS.filter((tool) => tool.group === group)}
+					/>
 				))}
 			</section>
 

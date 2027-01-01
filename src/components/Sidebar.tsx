@@ -4,6 +4,7 @@ import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { NavLink } from "react-router";
 import { type Locale, useLocale, useLocalePath } from "../i18n/locale";
+import { useFavorites } from "../lib/favorites";
 import { useTheme } from "../lib/useTheme";
 import { TOOL_GROUPS, TOOLS } from "../tools";
 import { CommandPalette } from "./CommandPalette";
@@ -52,6 +53,17 @@ export function Sidebar() {
 	const localize = useLocalePath();
 	const { theme, toggle } = useTheme();
 	const [searching, setSearching] = useState(false);
+	const { favorites } = useFavorites();
+	// Pinned tools move out of their group, so each is listed once.
+	const sections = [
+		{ labelId: "nav.pinned", tools: favorites },
+		...TOOL_GROUPS.map((group) => ({
+			labelId: `nav.group.${group}`,
+			tools: TOOLS.filter(
+				(tool) => tool.group === group && !favorites.includes(tool),
+			),
+		})),
+	].filter((section) => section.tools.length > 0);
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -117,12 +129,12 @@ export function Sidebar() {
 				<NavItem to={localize("/")} icon={<House size={16} />}>
 					<FormattedMessage id="nav.home" />
 				</NavItem>
-				{TOOL_GROUPS.map((group) => (
-					<Fragment key={group}>
+				{sections.map((section) => (
+					<Fragment key={section.labelId}>
 						<SectionLabel>
-							<FormattedMessage id={`nav.group.${group}`} />
+							<FormattedMessage id={section.labelId} />
 						</SectionLabel>
-						{TOOLS.filter((tool) => tool.group === group).map((tool) => (
+						{section.tools.map((tool) => (
 							<NavItem
 								key={tool.id}
 								to={localize(tool.path)}

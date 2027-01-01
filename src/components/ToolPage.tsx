@@ -1,8 +1,27 @@
+import { ToggleButton } from "@heroui/react";
+import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
-import type { Tool } from "../tools";
+import { useFavorites } from "../lib/favorites";
+import { TOOLS, type Tool } from "../tools";
 import { Eyebrow } from "./Eyebrow";
 import { PageMeta } from "./PageMeta";
+
+function PinButton({ tool }: { tool: Tool }) {
+	const { favorites, toggle } = useFavorites();
+	const pinned = favorites.includes(tool);
+	return (
+		<ToggleButton
+			size="sm"
+			isSelected={pinned}
+			onChange={() => toggle(tool)}
+			className="shrink-0"
+		>
+			<Pin size={14} className={pinned ? "fill-current" : ""} />
+			<FormattedMessage id={pinned ? "tool.pinned" : "tool.pin"} />
+		</ToggleButton>
+	);
+}
 
 export function ToolPage({
 	tool,
@@ -21,9 +40,12 @@ export function ToolPage({
 		<div className="flex flex-col gap-8">
 			<PageMeta page={tool.id} />
 			<header className="flex flex-col gap-3 border-separator border-b pb-8">
-				<Eyebrow dot>
-					<FormattedMessage id="tool.eyebrow" />
-				</Eyebrow>
+				<div className="flex min-h-9 items-center justify-between gap-3">
+					<Eyebrow dot>
+						<FormattedMessage id="tool.eyebrow" />
+					</Eyebrow>
+					{TOOLS.includes(tool) && <PinButton tool={tool} />}
+				</div>
 				<div className="flex items-center gap-4">
 					<div
 						className={`grid size-12 shrink-0 place-items-center rounded ${tool.tile}`}
