@@ -27,6 +27,7 @@ import {
 	type OutputType,
 	renameExtension,
 } from "../lib/image";
+import { useIncoming } from "../lib/incoming";
 import { CROP_TOOL } from "../tools";
 
 const ASPECTS = [
@@ -109,6 +110,8 @@ export function CropPage() {
 			setError(String(caught));
 		}
 	};
+
+	useIncoming(IMAGE_KIND.matches, load);
 
 	const ratio = (() => {
 		if (!view) return 1;

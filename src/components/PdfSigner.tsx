@@ -17,6 +17,7 @@ import {
 } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { downloadBlob } from "../lib/files";
+import { useIncoming } from "../lib/incoming";
 import { openPdf, type Placement, signPdf } from "../lib/pdf";
 import { PDF_KIND } from "../lib/pdfKind";
 import type { Signature } from "../lib/signature";
@@ -83,6 +84,8 @@ export function PdfSigner() {
 			setError(String(caught));
 		}
 	};
+
+	useIncoming(PDF_KIND.matches, load);
 
 	const newBox = (pageIndex: number, aspect: number): Box | undefined => {
 		if (!signature) return undefined;

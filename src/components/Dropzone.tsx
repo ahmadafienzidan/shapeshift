@@ -1,10 +1,10 @@
 import { Button } from "@heroui/react";
 import { FilePlus, FolderOpen, Upload } from "lucide-react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { DropZone, FileTrigger } from "react-aria-components";
 import { FormattedMessage } from "react-intl";
 import { collectDropItems } from "../lib/files";
-import { takeIncoming } from "../lib/incoming";
+import { useIncoming } from "../lib/incoming";
 
 export type FileKind = {
 	accept: string[];
@@ -31,11 +31,7 @@ export function Dropzone({
 		if (matching.length > 0) onFiles(matching);
 	};
 
-	const takeOpened = useEffectEvent(() => {
-		const files = takeIncoming(kind.matches);
-		if (files.length > 0) onFiles(files);
-	});
-	useEffect(() => takeOpened(), []);
+	useIncoming(kind.matches, onFiles);
 
 	return (
 		<div className="flex flex-col gap-2">

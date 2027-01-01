@@ -18,6 +18,7 @@ import {
 } from "react-aria-components";
 import { FormattedMessage, useIntl } from "react-intl";
 import { formatBytes } from "../lib/files";
+import { useIncoming } from "../lib/incoming";
 import { organizePdf, renderThumbnails } from "../lib/pdf";
 import { PDF_KIND } from "../lib/pdfKind";
 import { Dropzone } from "./Dropzone";
@@ -77,6 +78,8 @@ export function PdfOrganizer() {
 			setLoading(false);
 		}
 	};
+
+	useIncoming(PDF_KIND.matches, load);
 
 	const { dragAndDropHooks } = useDragAndDrop({
 		getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
