@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useSearchParams } from "react-router";
 import { ContinueWith } from "../components/ContinueWith";
 import { CopyButton } from "../components/CopyButton";
 import { Dropzone } from "../components/Dropzone";
@@ -43,8 +42,9 @@ import {
 import { downloadBlob, formatBytes } from "../lib/files";
 import { generatePassword } from "../lib/password";
 import { useJob } from "../lib/useJob";
+import { useMode } from "../lib/useMode";
 import { ZIP_KIND } from "../lib/zipKind";
-import { ZIP_MODES, ZIP_TOOL, type ZipMode } from "../tools";
+import { ZIP_MODES, ZIP_TOOL } from "../tools";
 
 // File System Access API (Chromium), not in lib.dom yet.
 declare global {
@@ -581,16 +581,13 @@ function OpenZip({ toolbar }: { toolbar: ReactNode }) {
 
 export function ZipPage() {
 	const intl = useIntl();
-	// The mode lives in the URL so opened files can link to one.
-	const [params, setParams] = useSearchParams();
-	const mode: ZipMode =
-		ZIP_MODES.find((entry) => entry.id === params.get("mode"))?.id ?? "create";
+	const [mode, setMode] = useMode(ZIP_TOOL, ZIP_MODES);
 
 	const toolbar = (
 		<ModeTabs
 			label={intl.formatMessage({ id: "tool.zip.name" })}
 			value={mode}
-			onChange={(next: ZipMode) => setParams({ mode: next }, { replace: true })}
+			onChange={setMode}
 			modes={ZIP_MODES}
 		/>
 	);

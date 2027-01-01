@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useSearchParams } from "react-router";
 import { KeepAlive } from "../components/KeepAlive";
 import { ModeTabs } from "../components/ModeTabs";
 import { FormatPicker } from "../components/Options";
@@ -19,6 +18,7 @@ import { Progress, ResultBar } from "../components/ResultBar";
 import { ToolPage } from "../components/ToolPage";
 import { formatDuration } from "../lib/duration";
 import type { CaptureOptions } from "../lib/recorder";
+import { useMode } from "../lib/useMode";
 import type { Output } from "../lib/useOutput";
 import { type Clock, elapsed, useRecorder } from "../lib/useRecorder";
 import { RECORD_MODES, RECORD_TOOL, type RecordMode } from "../tools";
@@ -387,24 +387,20 @@ function Recorder({ mode, toolbar }: { mode: RecordMode; toolbar: ReactNode }) {
 
 export function RecordPage() {
 	const intl = useIntl();
-	const [params, setParams] = useSearchParams();
-	const [first] = MODES as [(typeof MODES)[number]];
-	const active = MODES.find(({ id }) => id === params.get("mode")) ?? first;
+	const [mode, setMode] = useMode(RECORD_TOOL, MODES);
 
 	const toolbar = (
 		<ModeTabs
 			label={intl.formatMessage({ id: "tool.record.name" })}
-			value={active.id}
-			onChange={(next: RecordMode) =>
-				setParams({ mode: next }, { replace: true })
-			}
+			value={mode}
+			onChange={setMode}
 			modes={MODES}
 		/>
 	);
 
 	return (
 		<KeepAlive
-			active={active.id}
+			active={mode}
 			render={(mode) => <Recorder mode={mode} toolbar={toolbar} />}
 		/>
 	);

@@ -2,7 +2,6 @@ import { Button, Input, Label, TextField } from "@heroui/react";
 import { ImagePlay, type LucideIcon, RotateCcw, Scissors } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useSearchParams } from "react-router";
 import { BatchTool } from "../components/BatchTool";
 import { ClipEditor, type ClipSource } from "../components/ClipEditor";
 import { Dropzone, type FileKind } from "../components/Dropzone";
@@ -28,8 +27,9 @@ import {
 } from "../lib/media";
 import { MEDIA_KIND, VIDEO_KIND } from "../lib/mediaKind";
 import { type Job, useJob } from "../lib/useJob";
+import { useMode } from "../lib/useMode";
 import { useOutput } from "../lib/useOutput";
-import { VIDEO_MODES, VIDEO_TOOL, type VideoMode } from "../tools";
+import { VIDEO_MODES, VIDEO_TOOL } from "../tools";
 
 const SHORT_SIDES = {
 	original: Number.POSITIVE_INFINITY,
@@ -415,19 +415,13 @@ function ToGif({ toolbar }: { toolbar: ReactNode }) {
 
 export function VideoPage() {
 	const intl = useIntl();
-	// The mode lives in the URL so opened files can link to one.
-	const [params, setParams] = useSearchParams();
-	const mode: VideoMode =
-		VIDEO_MODES.find((entry) => entry.id === params.get("mode"))?.id ??
-		"compress";
+	const [mode, setMode] = useMode(VIDEO_TOOL, VIDEO_MODES);
 
 	const toolbar = (
 		<ModeTabs
 			label={intl.formatMessage({ id: "tool.video.name" })}
 			value={mode}
-			onChange={(next: VideoMode) =>
-				setParams({ mode: next }, { replace: true })
-			}
+			onChange={setMode}
 			modes={VIDEO_MODES}
 		/>
 	);

@@ -1,7 +1,6 @@
 import { Input, Label, TextField, ToggleButton } from "@heroui/react";
 import { useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useSearchParams } from "react-router";
 import { BatchTool } from "../components/BatchTool";
 import { CombineTool } from "../components/CombineTool";
 import { KeepAlive } from "../components/KeepAlive";
@@ -33,6 +32,7 @@ import {
 	compressPdf,
 } from "../lib/pdfCompress";
 import { PDF_KIND } from "../lib/pdfKind";
+import { useMode } from "../lib/useMode";
 import { PDF_MODES, PDF_TOOL, type PdfMode } from "../tools";
 
 const NUMBER_FORMATS = [
@@ -49,14 +49,7 @@ type Margin = keyof typeof MARGINS;
 export function PdfPage() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
-
-	// The mode lives in the URL so search and opened files can link to one.
-	const [params, setParams] = useSearchParams();
-	const mode: PdfMode =
-		PDF_MODES.find((entry) => entry.id === params.get("mode"))?.id ??
-		"images-to-pdf";
-	const setMode = (next: PdfMode) =>
-		setParams({ mode: next }, { replace: true });
+	const [mode, setMode] = useMode(PDF_TOOL, PDF_MODES);
 	const [pageSize, setPageSize] = useState<PageSize>("fit");
 	const [margin, setMargin] = useState<Margin>("none");
 	const [quality, setQuality] = useState(90);
