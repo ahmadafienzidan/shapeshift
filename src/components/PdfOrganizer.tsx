@@ -132,7 +132,7 @@ export function PdfOrganizer() {
 		}
 	};
 
-	if (!file) return <Dropzone kind={PDF_KIND} onFiles={load} />;
+	if (!file) return <Dropzone kind={PDF_KIND} onFiles={load} single />;
 
 	return (
 		<section className="overflow-hidden rounded-xl border border-border bg-surface">

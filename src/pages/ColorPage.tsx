@@ -214,7 +214,7 @@ function PaletteFromImage() {
 
 	return (
 		<>
-			<Dropzone kind={IMAGE_KIND} onFiles={load} />
+			<Dropzone kind={IMAGE_KIND} onFiles={load} single />
 			{error && <p className="text-center text-danger text-sm">{error}</p>}
 			{image && palette.length > 0 && (
 				<section className="grid gap-4 overflow-hidden rounded-xl border border-border bg-surface p-5 lg:grid-cols-[18rem_1fr]">

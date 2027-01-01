@@ -224,7 +224,7 @@ export function CropPage() {
 		>
 			{!source ? (
 				<>
-					<Dropzone kind={IMAGE_KIND} onFiles={load} />
+					<Dropzone kind={IMAGE_KIND} onFiles={load} single />
 					{error && <p className="text-center text-danger text-sm">{error}</p>}
 				</>
 			) : (

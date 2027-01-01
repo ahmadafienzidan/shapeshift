@@ -191,7 +191,7 @@ export function PdfSigner() {
 	if (!file || !doc) {
 		return (
 			<>
-				<Dropzone kind={PDF_KIND} onFiles={load} />
+				<Dropzone kind={PDF_KIND} onFiles={load} single />
 				{error && <p className="text-center text-danger text-sm">{error}</p>}
 			</>
 		);
