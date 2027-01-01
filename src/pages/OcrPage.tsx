@@ -8,7 +8,7 @@ import { EDITOR_CLASS } from "../components/EditorPanel";
 import { FormatPicker } from "../components/Options";
 import { Thumbnail } from "../components/Thumbnail";
 import { ToolPage } from "../components/ToolPage";
-import { downloadBlob } from "../lib/files";
+import { downloadBlob, stripExtension } from "../lib/files";
 import { IMAGE_KIND, isImage } from "../lib/image";
 import { type OcrLanguage, recognizeText } from "../lib/ocr";
 import { OCR_TOOL } from "../tools";
@@ -22,9 +22,6 @@ type Item = {
 	confidence?: number;
 	error?: string;
 };
-
-const baseName = (name: string) =>
-	name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
 
 const textFile = (text: string) =>
 	new Blob([text], { type: "text/plain;charset=utf-8" });
@@ -77,7 +74,7 @@ function Result({
 							onPress={() =>
 								downloadBlob(
 									textFile(item.text),
-									`${baseName(item.file.name)}.txt`,
+									`${stripExtension(item.file.name)}.txt`,
 								)
 							}
 						>

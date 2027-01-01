@@ -4,6 +4,7 @@ import { FormattedMessage, useIntl } from "react-intl";
 import { ColorInput, FormatPicker, QualitySlider } from "../components/Options";
 import { PreviewBatch } from "../components/PreviewBatch";
 import { ToolPage } from "../components/ToolPage";
+import { stripExtension } from "../lib/files";
 import { EXTENSIONS, IMAGE_KIND, type OutputType } from "../lib/image";
 import {
 	drawResized,
@@ -224,9 +225,7 @@ export function ResizePage() {
 				draw={(context, bitmap) => drawResized(context, bitmap, options)}
 				process={async (file) => {
 					if (!valid) throw new Error("resize.invalidSize");
-					const base = file.name.includes(".")
-						? file.name.slice(0, file.name.lastIndexOf("."))
-						: file.name;
+					const base = stripExtension(file.name);
 					return {
 						blob: await resizeImage(
 							file,

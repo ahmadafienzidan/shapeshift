@@ -8,9 +8,15 @@ import {
 	FileCheck,
 	FileX,
 	Trash2,
+	X,
 } from "lucide-react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { createZip, downloadBlob, formatBytes } from "../lib/files";
+import {
+	createZip,
+	downloadBlob,
+	formatBytes,
+	stripExtension,
+} from "../lib/files";
 import type { BatchItem } from "../lib/useBatch";
 import { useCopy } from "../lib/useCopy";
 import { ContinueWith } from "./ContinueWith";
@@ -55,10 +61,6 @@ function totalSize(item: BatchItem): number {
 	return item.results.reduce((sum, result) => sum + result.blob.size, 0);
 }
 
-function stripExtension(name: string): string {
-	return name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
-}
-
 function CopyText({ blob }: { blob: Blob }) {
 	const intl = useIntl();
 	const { copied, copy } = useCopy();
@@ -77,11 +79,38 @@ function CopyText({ blob }: { blob: Blob }) {
 	);
 }
 
+function Preview({ item }: { item: BatchItem }) {
+	const [first] = item.results;
+	if (first?.blob.type.startsWith("image/")) {
+		return <img src={first.url} alt="" className="size-full object-cover" />;
+	}
+	if (first?.blob.type.startsWith("video/")) {
+		return (
+			<video
+				src={first.url}
+				muted
+				playsInline
+				preload="metadata"
+				className="size-full object-cover"
+			/>
+		);
+	}
+	if (item.status === "error") {
+		return <FileX size={20} className="text-danger" />;
+	}
+	if (item.status === "done") {
+		return <FileCheck size={20} className="text-muted" />;
+	}
+	return <div className="size-full animate-pulse bg-default-hover" />;
+}
+
 function QueueRow({
 	item,
+	onCancel,
 	sizesComparable,
 }: {
 	item: BatchItem;
+	onCancel: (item: BatchItem) => void;
 	sizesComparable: boolean;
 }) {
 	const intl = useIntl();
@@ -92,7 +121,6 @@ function QueueRow({
 		return id in intl.messages ? intl.formatMessage({ id }) : error;
 	};
 	const [first] = item.results;
-	const preview = first?.blob.type.startsWith("image/") ? first : undefined;
 	const downloadLabel = intl.formatMessage({ id: "queue.download" });
 
 	const downloadAll = async () => {
@@ -105,15 +133,7 @@ function QueueRow({
 	return (
 		<li className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-secondary">
 			<div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded bg-default">
-				{preview ? (
-					<img src={preview.url} alt="" className="size-full object-cover" />
-				) : item.status === "error" ? (
-					<FileX size={20} className="text-danger" />
-				) : item.status === "done" ? (
-					<FileCheck size={20} className="text-muted" />
-				) : (
-					<div className="size-full animate-pulse bg-default-hover" />
-				)}
+				<Preview item={item} />
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<p className="truncate font-medium text-sm">
@@ -142,6 +162,8 @@ function QueueRow({
 				) : (
 					<span className="font-mono text-muted text-xs">
 						{formatBytes(item.file.size)}
+						{item.progress !== undefined &&
+							` · ${intl.formatNumber(item.progress, { style: "percent" })}`}
 					</span>
 				)}
 			</div>
@@ -153,6 +175,17 @@ function QueueRow({
 			>
 				<FormattedMessage id={`queue.status.${item.status}`} />
 			</Chip>
+			{(item.status === "queued" || item.status === "processing") && (
+				<Button
+					isIconOnly
+					variant="ghost"
+					size="sm"
+					aria-label={intl.formatMessage({ id: "queue.cancel" })}
+					onPress={() => onCancel(item)}
+				>
+					<X size={16} />
+				</Button>
+			)}
 			{item.results.length === 1 && first?.blob.type.startsWith("text/") && (
 				<CopyText blob={first.blob} />
 			)}
@@ -187,11 +220,13 @@ function QueueRow({
 
 export function FileQueue({
 	items,
+	onCancel,
 	onClear,
 	zipName,
 	sizesComparable = true,
 }: {
 	items: BatchItem[];
+	onCancel: (item: BatchItem) => void;
 	onClear: () => void;
 	zipName: string;
 	// False when outputs are a different kind of file than the input, such as
@@ -205,6 +240,7 @@ export function FileQueue({
 	);
 	const before = finished.reduce((sum, item) => sum + item.file.size, 0);
 	const after = finished.reduce((sum, item) => sum + totalSize(item), 0);
+	const underway = items.find((item) => item.status === "processing");
 
 	if (items.length === 0) return null;
 
@@ -289,7 +325,7 @@ export function FileQueue({
 			</div>
 			<ProgressBar
 				aria-label={intl.formatMessage({ id: "queue.title" })}
-				value={settled.length}
+				value={settled.length + (underway?.progress ?? 0)}
 				maxValue={items.length}
 				size="sm"
 			>
@@ -302,6 +338,7 @@ export function FileQueue({
 					<QueueRow
 						key={item.id}
 						item={item}
+						onCancel={onCancel}
 						sizesComparable={sizesComparable}
 					/>
 				))}

@@ -14,13 +14,14 @@ export function BatchTool({
 	zipName: string;
 	sizesComparable?: boolean;
 }) {
-	const { items, add, clear } = useBatch();
+	const { items, add, cancel, clear } = useBatch();
 
 	return (
 		<>
 			<Dropzone kind={kind} onFiles={(files) => add(files, process)} />
 			<FileQueue
 				items={items}
+				onCancel={cancel}
 				onClear={clear}
 				zipName={zipName}
 				sizesComparable={sizesComparable}

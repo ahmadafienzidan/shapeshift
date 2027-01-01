@@ -1,3 +1,5 @@
+import { stripExtension } from "./files";
+
 export type OutputType = "image/jpeg" | "image/png" | "image/webp";
 
 export const EXTENSIONS: Record<OutputType, string> = {
@@ -94,8 +96,7 @@ export async function encodeImage(
 }
 
 export function renameExtension(name: string, type: OutputType): string {
-	const base = name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
-	return `${base}.${EXTENSIONS[type]}`;
+	return `${stripExtension(name)}.${EXTENSIONS[type]}`;
 }
 
 export const IMAGE_KIND = {

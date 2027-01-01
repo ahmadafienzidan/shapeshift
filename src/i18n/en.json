@@ -40,6 +40,7 @@
 	"queue.downloadZip": "Download ZIP",
 	"queue.clear": "Clear finished",
 	"queue.download": "Download",
+	"queue.cancel": "Cancel",
 	"queue.status.queued": "Queued",
 	"queue.status.processing": "Processing",
 	"queue.status.done": "Done",

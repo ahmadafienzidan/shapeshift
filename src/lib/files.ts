@@ -34,6 +34,10 @@ export async function collectDropItems(items: DropItem[]): Promise<File[]> {
 	return (await Promise.all(items.map((item) => collectItem(item)))).flat();
 }
 
+export function stripExtension(name: string): string {
+	return name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
+}
+
 // Case is ignored because Windows and macOS treat "A.jpg" and "a.jpg" as the
 // same file.
 export function uniqueName(name: string, taken: Set<string>): string {

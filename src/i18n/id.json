@@ -40,6 +40,7 @@
 	"queue.downloadZip": "Unduh ZIP",
 	"queue.clear": "Hapus yang selesai",
 	"queue.download": "Unduh",
+	"queue.cancel": "Batalkan",
 	"queue.status.queued": "Antre",
 	"queue.status.processing": "Memproses",
 	"queue.status.done": "Selesai",

@@ -42,6 +42,7 @@ import {
 } from "../lib/archive";
 import { downloadBlob, formatBytes } from "../lib/files";
 import { generatePassword } from "../lib/password";
+import { useJob } from "../lib/useJob";
 import { ZIP_KIND } from "../lib/zipKind";
 import { ZIP_MODES, ZIP_TOOL, type ZipMode } from "../tools";
 
@@ -173,30 +174,6 @@ function Progress({ value }: { value: number }) {
 	);
 }
 
-// Runs one job at a time and keeps its progress and error for display.
-function useJob() {
-	const intl = useIntl();
-	const [progress, setProgress] = useState<number>();
-	const [error, setError] = useState<string>();
-
-	const run = async <T,>(
-		job: (onProgress: (progress: number) => void) => Promise<T>,
-	): Promise<T | undefined> => {
-		setError(undefined);
-		setProgress(0);
-		try {
-			return await job(setProgress);
-		} catch (caught) {
-			const id = zipErrorId(caught);
-			setError(id ? intl.formatMessage({ id }) : String(caught));
-		} finally {
-			setProgress(undefined);
-		}
-	};
-
-	return { run, progress, error, clearError: () => setError(undefined) };
-}
-
 function CreateZip({ toolbar }: { toolbar: ReactNode }) {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
@@ -204,7 +181,7 @@ function CreateZip({ toolbar }: { toolbar: ReactNode }) {
 	const [name, setName] = useState("archive");
 	const [password, setPassword] = useState("");
 	const [output, setOutput] = useState<{ file: File; url: string }>();
-	const { run, progress, error, clearError } = useJob();
+	const { run, progress, error, clearError } = useJob(zipErrorId);
 
 	const reset = () => {
 		if (output) URL.revokeObjectURL(output.url);
@@ -222,7 +199,7 @@ function CreateZip({ toolbar }: { toolbar: ReactNode }) {
 
 	const create = async () => {
 		reset();
-		const blob = await run((onProgress) =>
+		const blob = await run(({ onProgress }) =>
 			createArchive(files, password, onProgress),
 		);
 		if (!blob) return;
@@ -380,7 +357,7 @@ function OpenZip({ toolbar }: { toolbar: ReactNode }) {
 	const [password, setPassword] = useState("");
 	const [query, setQuery] = useState("");
 	const [extracted, setExtracted] = useState<string>();
-	const { run, progress, error, clearError } = useJob();
+	const { run, progress, error, clearError } = useJob(zipErrorId);
 
 	const close = () => {
 		setArchive(undefined);
@@ -406,7 +383,7 @@ function OpenZip({ toolbar }: { toolbar: ReactNode }) {
 	const busy = progress !== undefined;
 
 	const download = async (wanted: FileEntry[]) => {
-		const files = await run((onProgress) =>
+		const files = await run(({ onProgress }) =>
 			extractEntries(wanted, password, onProgress),
 		);
 		for (const file of files ?? []) downloadBlob(file, file.name);
@@ -433,7 +410,7 @@ function OpenZip({ toolbar }: { toolbar: ReactNode }) {
 			throw caught;
 		}
 		setExtracted(
-			await run((onProgress) =>
+			await run(({ onProgress }) =>
 				extractToFolder(entries, password, parent, archive.name, onProgress),
 			),
 		);
@@ -476,7 +453,7 @@ function OpenZip({ toolbar }: { toolbar: ReactNode }) {
 							<ContinueWith
 								files={entries.map(entryStub)}
 								load={(matches) =>
-									run((onProgress) =>
+									run(({ onProgress }) =>
 										extractEntries(
 											entries.filter((entry) => matches(entryStub(entry))),
 											password,

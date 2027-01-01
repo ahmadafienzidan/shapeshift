@@ -16,11 +16,14 @@ import { FileQueue } from "./FileQueue";
 const item: BatchItem = {
 	id: "report",
 	file: new File(["x".repeat(1000)], "report.pdf"),
+	controller: new AbortController(),
 	status: "done",
 	results: [
 		{ blob: new Blob(["x".repeat(100)]), name: "report.md", url: "blob:x" },
 	],
 };
+
+const onCancel = vi.fn();
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -33,6 +36,7 @@ const show = (sizesComparable?: boolean, items = [item]) =>
 					<MemoryRouter>
 						<FileQueue
 							items={items}
+							onCancel={onCancel}
 							onClear={() => {}}
 							zipName="files.zip"
 							sizesComparable={sizesComparable}
@@ -76,6 +80,23 @@ describe("FileQueue", () => {
 		await act(async () => copyButton()?.click());
 		await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("# Report"));
 		vi.unstubAllGlobals();
+	});
+
+	it("shows how far along a file is and cancels it", () => {
+		const processing: BatchItem = {
+			...item,
+			status: "processing",
+			progress: 0.42,
+			results: [],
+		};
+		show(true, [processing]);
+		expect(container.querySelector("li")?.textContent).toContain("42%");
+		act(() =>
+			container
+				.querySelector<HTMLButtonElement>('li [aria-label="Cancel"]')
+				?.click(),
+		);
+		expect(onCancel).toHaveBeenCalledWith(processing);
 	});
 
 	it("offers no copy button for other results", () => {
