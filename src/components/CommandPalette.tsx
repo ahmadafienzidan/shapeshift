@@ -6,18 +6,17 @@ import { createIntl, FormattedMessage, useIntl } from "react-intl";
 import { useNavigate } from "react-router";
 import { useLocale, useLocalePath } from "../i18n/locale";
 import { MESSAGES } from "../i18n/messages";
-import { search } from "../lib/search";
+import { type Searchable, search } from "../lib/search";
+import { SEARCH_WORDS } from "../searchWords";
 import { modePath, TOOLS } from "../tools";
 
-type Entry = {
+type Entry = Searchable & {
 	id: string;
 	path: string;
 	icon: LucideIcon;
 	tile: string;
 	name: string;
-	names: string[];
 	context: string;
-	keywords: string;
 };
 
 function useEntries(): Entry[] {
@@ -39,25 +38,29 @@ function useEntries(): Entry[] {
 			tile: tool.tile,
 			name: here(`tool.${tool.id}.name`),
 			names: names(`tool.${tool.id}.name`),
+			words: SEARCH_WORDS[tool.id],
 			context: here(`nav.group.${tool.group}`),
 			keywords: `${tool.id} ${both(`tool.${tool.id}.description`)}`,
 		})),
 		...TOOLS.flatMap((tool) => {
 			const toolNames = names(`tool.${tool.id}.name`);
-			return (tool.modes ?? []).map((mode) => ({
-				id: `${tool.id}-${mode.id}`,
-				path: modePath(tool, mode.id),
-				icon: mode.icon,
-				tile: tool.tile,
-				name: here(mode.labelId),
-				// "Trim video" means the Trim tab of Video Tools.
-				names: names(mode.labelId).flatMap((name, index) => [
-					name,
-					`${toolNames[index]} ${name}`,
-				]),
-				context: here(`tool.${tool.id}.name`),
-				keywords: `${tool.id} ${mode.id}`,
-			}));
+			return (tool.modes ?? []).map((mode) => {
+				const id = `${tool.id}-${mode.id}`;
+				return {
+					id,
+					path: modePath(tool, mode.id),
+					icon: mode.icon,
+					tile: tool.tile,
+					name: here(mode.labelId),
+					// "Trim" alone does not say that it is about videos.
+					names: names(mode.labelId).map(
+						(name, index) => `${toolNames[index]} ${name}`,
+					),
+					words: SEARCH_WORDS[id],
+					context: here(`tool.${tool.id}.name`),
+					keywords: id,
+				};
+			});
 		}),
 	];
 }

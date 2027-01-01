@@ -1,30 +1,57 @@
-export type Searchable = { names: string[]; keywords: string };
+export type Searchable = {
+	names: string[];
+	words?: string;
+	keywords: string;
+};
+
+// "PDF to JPG" is about PDF and JPG.
+const CONNECTING = ["to", "into", "from", "ke", "jadi", "dari"];
 
 const normalize = (text: string) =>
 	text
 		.normalize("NFD")
-		.replace(/\p{Diacritic}/gu, "")
+		.replace(/[\p{Diacritic}-]/gu, "")
 		.toLowerCase();
 
-// Every word of the query must appear somewhere; entries with a name starting
-// with the query come first, then those with a name holding every word.
+const hasAll = (text: string, words: string[]) =>
+	words.every((word) => text.includes(word));
+
+function hasInOrder(text: string, words: string[]) {
+	let end = 0;
+	return words.every((word) => {
+		const start = text.indexOf(word, end);
+		end = start + word.length;
+		return start >= 0;
+	});
+}
+
+// Every word of the query must appear somewhere. What something is called counts
+// most, then other words for it, then its description.
 export function search<T extends Searchable>(entries: T[], query: string): T[] {
-	const words = normalize(query).split(/\s+/).filter(Boolean);
+	const typed = normalize(query).split(/\s+/).filter(Boolean);
+	const words = typed.filter((word) => !CONNECTING.includes(word));
 	if (words.length === 0) return entries;
-	const phrase = words.join(" ");
+	const phrase = typed.join(" ");
+
 	const rank = (entry: T) => {
 		const names = entry.names.map(normalize);
-		if (names.some((name) => name.startsWith(phrase))) return 0;
-		return names.some((name) => words.every((word) => name.includes(word)))
-			? 1
-			: 2;
+		const others = normalize(entry.words ?? "");
+		const known = `${names.join(" ")} ${others}`;
+		const matches = [
+			names.some((name) => name.startsWith(phrase)),
+			names.some((name) => name.includes(` ${phrase}`)),
+			names.some((name) => hasInOrder(name, words)),
+			names.some((name) => hasAll(name, words)),
+			hasInOrder(others, words),
+			hasAll(known, words),
+			hasAll(`${known} ${normalize(entry.keywords)}`, words),
+		];
+		return matches.indexOf(true);
 	};
+
 	return entries
-		.filter((entry) => {
-			const text = normalize(`${entry.names.join(" ")} ${entry.keywords}`);
-			return words.every((word) => text.includes(word));
-		})
 		.map((entry) => ({ entry, rank: rank(entry) }))
+		.filter(({ rank }) => rank >= 0)
 		.sort((a, b) => a.rank - b.rank)
 		.map(({ entry }) => entry);
 }
