@@ -7,8 +7,9 @@ import { Dropzone, type FileKind } from "../components/Dropzone";
 import { Thumbnail } from "../components/Thumbnail";
 import { ToolPage } from "../components/ToolPage";
 import { useLocalePath } from "../i18n/locale";
-import { IMAGE_KIND, isImage } from "../lib/image";
+import { IMAGE_KIND } from "../lib/image";
 import { handOff, takeSharedFiles } from "../lib/incoming";
+import { MEDIA_KIND } from "../lib/mediaKind";
 import { PDF_KIND } from "../lib/pdfKind";
 import { ZIP_KIND } from "../lib/zipKind";
 import { TARGET_GROUPS, type Target } from "../targets";
@@ -28,11 +29,12 @@ declare global {
 const stagger = (index: number) =>
 	({ "--delay": `${Math.min(index, 10) * 30}ms` }) as CSSProperties;
 
+const KINDS: FileKind[] = [IMAGE_KIND, MEDIA_KIND, PDF_KIND, ZIP_KIND];
+
 const OPENABLE: FileKind = {
-	accept: [...IMAGE_KIND.accept, ...PDF_KIND.accept, ...ZIP_KIND.accept],
-	matches: (file) =>
-		isImage(file) || PDF_KIND.matches(file) || ZIP_KIND.matches(file),
-	formats: `${IMAGE_KIND.formats}, PDF, ZIP`,
+	accept: KINDS.flatMap((kind) => kind.accept),
+	matches: (file) => KINDS.some((kind) => kind.matches(file)),
+	formats: KINDS.map((kind) => kind.formats).join(", "),
 };
 
 function Targets({

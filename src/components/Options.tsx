@@ -42,6 +42,43 @@ export function FormatPicker<T extends string>({
 	);
 }
 
+export function SelectPicker<T extends string>({
+	labelId,
+	value,
+	options,
+	onChange,
+}: {
+	labelId: string;
+	value: T;
+	options: { id: T; label: string }[];
+	onChange: (value: T) => void;
+}) {
+	return (
+		<Select selectedKey={value} onSelectionChange={(key) => onChange(key as T)}>
+			<Label>
+				<FormattedMessage id={labelId} />
+			</Label>
+			<Select.Trigger>
+				<Select.Value />
+				<Select.Indicator />
+			</Select.Trigger>
+			<Select.Popover>
+				<ListBox>
+					{options.map((option) => (
+						<ListBox.Item
+							key={option.id}
+							id={option.id}
+							textValue={option.label}
+						>
+							{option.label}
+						</ListBox.Item>
+					))}
+				</ListBox>
+			</Select.Popover>
+		</Select>
+	);
+}
+
 export function RangeSlider({
 	labelId,
 	value,
@@ -160,32 +197,21 @@ export function MaxDimensionSelect({
 	onChange: (value: number) => void;
 }) {
 	const intl = useIntl();
-	const label = (size: number) =>
-		size === 0
-			? intl.formatMessage({ id: "options.maxDimension.none" })
-			: intl.formatMessage({ id: "options.maxDimension.value" }, { size });
-
 	return (
-		<Select
-			selectedKey={String(value)}
-			onSelectionChange={(key) => onChange(Number(key))}
-		>
-			<Label>
-				<FormattedMessage id="options.maxDimension" />
-			</Label>
-			<Select.Trigger>
-				<Select.Value />
-				<Select.Indicator />
-			</Select.Trigger>
-			<Select.Popover>
-				<ListBox>
-					{DIMENSIONS.map((size) => (
-						<ListBox.Item key={size} id={String(size)} textValue={label(size)}>
-							{label(size)}
-						</ListBox.Item>
-					))}
-				</ListBox>
-			</Select.Popover>
-		</Select>
+		<SelectPicker
+			labelId="options.maxDimension"
+			value={String(value)}
+			onChange={(size) => onChange(Number(size))}
+			options={DIMENSIONS.map((size) => ({
+				id: String(size),
+				label:
+					size === 0
+						? intl.formatMessage({ id: "options.maxDimension.none" })
+						: intl.formatMessage(
+								{ id: "options.maxDimension.value" },
+								{ size },
+							),
+			}))}
+		/>
 	);
 }

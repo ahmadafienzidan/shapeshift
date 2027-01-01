@@ -8,9 +8,10 @@ export type Job = {
 	signal: AbortSignal;
 };
 
-// Runs one job at a time and keeps its progress and error for display. Errors
-// whose id (by default, whose message) is a translated message are shown as
-// that; anything else is shown as the browser reported it.
+// Runs one job at a time and keeps its progress and error for display. A
+// canceled job returns nothing, even if it finishes after all. Errors whose id
+// (by default, whose message) is a translated message are shown as that;
+// anything else is shown as the browser reported it.
 export function useJob(
 	errorId: (error: unknown) => string | undefined = (error) =>
 		(error as Error).message,
@@ -23,15 +24,19 @@ export function useJob(
 	const run = async <T>(
 		work: (job: Job) => Promise<T>,
 	): Promise<T | undefined> => {
-		controller.current = new AbortController();
-		const { signal } = controller.current;
+		const own = new AbortController();
+		const { signal } = own;
+		controller.current = own;
 		setError(undefined);
 		setProgress(0);
 		try {
-			return await work({
+			const result = await work({
 				signal,
-				onProgress: (next) => setProgress(Math.floor(next * 100) / 100),
+				onProgress: (next) => {
+					if (!signal.aborted) setProgress(Math.floor(next * 100) / 100);
+				},
 			});
+			return signal.aborted ? undefined : result;
 		} catch (caught) {
 			if (signal.aborted) return;
 			const id = errorId(caught);
@@ -39,7 +44,7 @@ export function useJob(
 				id && id in intl.messages ? intl.formatMessage({ id }) : String(caught),
 			);
 		} finally {
-			setProgress(undefined);
+			if (controller.current === own) setProgress(undefined);
 		}
 	};
 

@@ -34,7 +34,7 @@ No accounts, no file limits, no watermarks. Everything runs on your device.
 | 📴 **Works offline** | After the first visit everything is cached, so every tool keeps working without a connection. Install it as an app from your browser. |
 | 🔎 **Find any tool fast** | Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on Mac) and type in English or Indonesian, e.g. "kompres pdf". |
 | 📌 **Pin your favorites** | Pin the tools you use most and they move to the top of the sidebar and home page. The list is kept in your browser. |
-| 📲 **Share straight to it** | Once installed, Shapeshift shows up in your phone's share sheet and in "Open with" on desktop. Shared images, PDFs, and ZIPs open on a page that asks which tool to use. |
+| 📲 **Share straight to it** | Once installed, Shapeshift shows up in your phone's share sheet and in "Open with" on desktop. Shared photos, videos, songs, PDFs, and ZIPs open on a page that asks which tool to use. |
 | 🌗 **Dark & light mode** | Deep navy by night, warm cream by day. Follows your system theme, with a one-click toggle. |
 | 🌐 **English & Bahasa Indonesia** | Every page has its own address in both languages (`/compress` and `/id/compress`). Switch from the sidebar; your choice is remembered. |
 | 🗂️ **Nothing lost when you switch** | Files, results, and options stay put when you jump between tools or tabs, until you clear them or reload. |
@@ -154,6 +154,22 @@ Photos carry more than pixels: camera model, the exact time, and often the GPS l
 - WCAG contrast ratio against white and black, with AA and AAA pass or fail
 - An 11-step shade scale (50–950) generated in OKLCH so the steps look even
 - **Palette from image:** pull the 8 dominant colors out of a photo and copy them as CSS variables
+
+### 🎬 Video Tools
+
+| Tab | Input | Output | Options |
+| --- | --- | --- | --- |
+| **Compress & convert** | MP4 · MOV · WEBM · MKV | **MP4** or **WEBM** | Level of compression or a **largest size in MB**, resolution (1080p, 720p, 480p), keep or remove the sound |
+| **Trim** | Any video or sound file | The same format | *Exact* starts and ends right where you choose; *Fast* copies the video as it is, which can keep a few seconds from before the start in the file |
+| **Save as audio** | Any video or sound file | **MP3**, **M4A**, or **WAV** | 96–320 kbps |
+| **Make GIF** | MP4 · MOV · WEBM · MKV | A looping **GIF** | Longest side (320, 480, 640 px) and frames per second (10, 15, 25) |
+
+- Uses the video encoder built into your device through [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API), so there is no large converter to download
+- Pick a part by dragging over a filmstrip, typing exact times, or marking the start and end as the video plays; save any frame as a PNG
+- With a size limit, the resolution is lowered when the video is too long for it, and the result is checked and redone until it fits
+- Whatever can be copied is not re-encoded, so changing only the format takes seconds and loses nothing
+- Videos lose their tags, including the location phones store in them; songs keep their title and artist
+- Which files can be read and made depends on the browser. Chrome and Edge support the most
 
 ### 📄 PDF Tools
 
@@ -314,7 +330,7 @@ PDF pages are rendered by pdf.js in a Web Worker and exported through the same c
 
 ### Loading and state
 
-- **Code splitting:** every tool is its own chunk, and heavy libraries (the HEIC decoder, pdf.js, pdf-lib, and the OCR engine) are only downloaded the first time a tool needs them, so the image tools never load the PDF stack.
+- **Code splitting:** every tool is its own chunk, and heavy libraries (the HEIC decoder, pdf.js, pdf-lib, the OCR engine, and the video converter) are only downloaded the first time a tool needs them, so the image tools never load the PDF stack.
 - **Kept-alive pages:** a page or tab stays mounted once opened, hidden with React's `<Activity>`, so its files and results survive navigation without a global store. Hidden pages drop their effects, so their shortcuts and paste handlers stop listening.
 
 ### Search and sharing
@@ -354,6 +370,7 @@ src/
 - [Inter](https://rsms.me/inter/), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed), and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), bundled locally via Fontsource
 - [React Aria Components](https://react-spectrum.adobe.com/react-aria/) for the accessible drop zone and file picker
 - [pdf.js](https://mozilla.github.io/pdf.js/) to render PDF pages and [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (a maintained pdf-lib fork) to build and merge PDFs
+- [Mediabunny](https://mediabunny.dev) to read and write video and sound files, with its [LAME](https://lame.sourceforge.io) add-on for MP3, and [gifenc](https://github.com/mattdesl/gifenc) for GIFs
 - [zip.js](https://gildas-lormeau.github.io/zip.js/) to create and open password-protected ZIPs
 - [Papa Parse](https://www.papaparse.com) and [yaml](https://eemeli.org/yaml/) for data conversion
 - [qrcode](https://github.com/soldair/node-qrcode) to generate and [jsQR](https://github.com/cozmo/jsQR) to read QR codes

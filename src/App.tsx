@@ -16,6 +16,11 @@ const CompressPage = lazy(() =>
 		default: module.CompressPage,
 	})),
 );
+const VideoPage = lazy(() =>
+	import("./pages/VideoPage").then((module) => ({
+		default: module.VideoPage,
+	})),
+);
 const PdfPage = lazy(() =>
 	import("./pages/PdfPage").then((module) => ({ default: module.PdfPage })),
 );
@@ -108,6 +113,7 @@ const PAGES: Record<Page | "open", ReactNode> = {
 	icons: <IconsPage />,
 	metadata: <MetadataPage />,
 	color: <ColorPage />,
+	video: <VideoPage />,
 	pdf: <PdfPage />,
 	markdown: <MarkdownPage />,
 	qr: <QrPage />,

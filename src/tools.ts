@@ -1,6 +1,8 @@
 import {
+	AudioLines,
 	Binary,
 	Braces,
+	Clapperboard,
 	Combine,
 	Crop,
 	Droplet,
@@ -13,6 +15,7 @@ import {
 	FolderArchive,
 	FolderOpen,
 	GitCompare,
+	ImagePlay,
 	Images,
 	KeyRound,
 	LayoutGrid,
@@ -28,6 +31,7 @@ import {
 	RefreshCcw,
 	ScanEye,
 	ScanText,
+	Scissors,
 	Signature,
 	Sparkle,
 	Stamp,
@@ -36,7 +40,13 @@ import {
 } from "lucide-react";
 import type { MetaPage } from "./seo/text";
 
-export type ToolGroup = "images" | "documents" | "files" | "data" | "developer";
+export type ToolGroup =
+	| "images"
+	| "media"
+	| "documents"
+	| "files"
+	| "data"
+	| "developer";
 
 export type Tool = {
 	id: Exclude<MetaPage, "home">;
@@ -93,6 +103,26 @@ export const METADATA_TOOL: Tool = {
 	tile: "bg-sun text-ink",
 	group: "images",
 };
+
+export const VIDEO_TOOL: Tool = {
+	id: "video",
+	path: "/video",
+	icon: Clapperboard,
+	tile: "bg-iris text-white",
+	group: "media",
+};
+
+export type VideoMode = "compress" | "trim" | "audio" | "gif";
+
+export const VIDEO_MODES = [
+	{ id: "compress", icon: Minimize2, labelId: "video.mode.compress" },
+	{ id: "trim", icon: Scissors, labelId: "video.mode.trim" },
+	{ id: "audio", icon: AudioLines, labelId: "video.mode.audio" },
+	{ id: "gif", icon: ImagePlay, labelId: "video.mode.gif" },
+] satisfies { id: VideoMode; icon: LucideIcon; labelId: string }[];
+
+export const videoModePath = (mode: VideoMode) =>
+	`${VIDEO_TOOL.path}?mode=${mode}`;
 
 export const PDF_TOOL: Tool = {
 	id: "pdf",
@@ -277,6 +307,7 @@ export const TOOLS: Tool[] = [
 	ICONS_TOOL,
 	METADATA_TOOL,
 	COLOR_TOOL,
+	VIDEO_TOOL,
 	PDF_TOOL,
 	MARKDOWN_TOOL,
 	QR_TOOL,
@@ -293,6 +324,7 @@ export const TOOLS: Tool[] = [
 
 export const TOOL_GROUPS: ToolGroup[] = [
 	"images",
+	"media",
 	"documents",
 	"files",
 	"data",

@@ -1,6 +1,6 @@
 {
 	"name": "shapeshift",
-	"version": "0.16.0",
+	"version": "0.17.0",
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.15",
 		"@resvg/resvg-js": "^2.6.2",
@@ -39,6 +39,7 @@
 		"@heroui/react": "^3.2.6",
 		"@heroui/styles": "^3.2.6",
 		"@internationalized/date": "^3.12.4",
+		"@mediabunny/mp3-encoder": "1.66.8",
 		"@react-aria/ssr": "^3.10.1",
 		"@react-aria/utils": "^3.34.1",
 		"@tesseract.js-data/eng": "^1.0.0",
@@ -48,6 +49,7 @@
 		"dompurify": "^3.4.17",
 		"exifreader": "^4.48.1",
 		"fflate": "^0.8.3",
+		"gifenc": "1.0.3",
 		"hash-wasm": "^4.12.0",
 		"heic-to": "^1.6.6",
 		"highlight.js": "^11.12.0",
@@ -55,6 +57,7 @@
 		"lucide-react": "^1.55.0",
 		"marked": "^18.1.1",
 		"marked-highlight": "^2.2.4",
+		"mediabunny": "1.66.8",
 		"papaparse": "^5.7.0",
 		"pdfjs-dist": "^6.4.299",
 		"qrcode": "^1.5.4",
