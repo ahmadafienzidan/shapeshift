@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { IntlProvider } from "react-intl";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { type CaptureOptions, openCapture, startRecording } from "./recorder";
-import { elapsed, useRecorder } from "./useRecorder";
+import { type Clock, elapsed, useElapsed, useRecorder } from "./useRecorder";
 
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -26,6 +26,7 @@ const OPTIONS: CaptureOptions = {
 const RECORDED = new Blob(["recorded"]);
 
 let recorder: ReturnType<typeof useRecorder>;
+let time: number;
 let root: ReturnType<typeof createRoot>;
 const onRecorded = vi.fn();
 
@@ -34,13 +35,16 @@ function Harness() {
 	return null;
 }
 
-const show = (mode: "visible" | "hidden") =>
+function Stopwatch({ clock }: { clock: Clock }) {
+	time = useElapsed(clock);
+	return null;
+}
+
+const show = (mode: "visible" | "hidden", child = <Harness />) =>
 	act(() =>
 		root.render(
 			<IntlProvider locale="en" messages={{ "record.error.Lost": "Lost it." }}>
-				<Activity mode={mode}>
-					<Harness />
-				</Activity>
+				<Activity mode={mode}>{child}</Activity>
 			</IntlProvider>,
 		),
 	);
@@ -87,6 +91,20 @@ afterEach(() => act(() => root.unmount()));
 it("counts the time without the pauses", () => {
 	expect(elapsed({ before: 2000 }, 9000)).toBe(2000);
 	expect(elapsed({ before: 2000, since: 9000 }, 9500)).toBe(2500);
+});
+
+it("shows the right time at once when its page is opened again", () => {
+	vi.useFakeTimers();
+	const clock = { before: 0, since: performance.now() };
+	show("visible", <Stopwatch clock={clock} />);
+	act(() => vi.advanceTimersByTime(1000));
+	expect(time).toBe(1000);
+
+	show("hidden", <Stopwatch clock={clock} />);
+	act(() => vi.advanceTimersByTime(60_000));
+	show("visible", <Stopwatch clock={clock} />);
+	expect(time).toBe(61_000);
+	vi.useRealTimers();
 });
 
 it("hands over the recording and turns everything off at the end", async () => {

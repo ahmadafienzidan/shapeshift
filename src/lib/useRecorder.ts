@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import {
 	type Capture,
 	type CaptureOptions,
@@ -15,6 +15,22 @@ export type Clock = { before: number; since?: number };
 
 export const elapsed = ({ before, since }: Clock, now: number) =>
 	before + (since === undefined ? 0 : Math.max(0, now - since));
+
+export function useElapsed(clock: Clock) {
+	const [now, setNow] = useState(() => performance.now());
+
+	// The clock stands still while its page is hidden, and must not show that
+	// time when the page is opened again.
+	useLayoutEffect(() => {
+		if (clock.since === undefined) return;
+		const tick = () => setNow(performance.now());
+		tick();
+		const timer = setInterval(tick, 250);
+		return () => clearInterval(timer);
+	}, [clock]);
+
+	return elapsed(clock, now);
+}
 
 type Session = {
 	recording: Recording;

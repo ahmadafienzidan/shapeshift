@@ -20,7 +20,7 @@ import { formatDuration } from "../lib/duration";
 import type { CaptureOptions } from "../lib/recorder";
 import { useMode } from "../lib/useMode";
 import type { Output } from "../lib/useOutput";
-import { type Clock, elapsed, useRecorder } from "../lib/useRecorder";
+import { type Clock, useElapsed, useRecorder } from "../lib/useRecorder";
 import { RECORD_MODES, RECORD_TOOL, type RecordMode } from "../tools";
 
 // Phones cannot share their screen.
@@ -127,17 +127,9 @@ function SoundLevel({ stream }: { stream: MediaStream }) {
 }
 
 function Timer({ clock }: { clock: Clock }) {
-	const [now, setNow] = useState(() => performance.now());
-
-	useEffect(() => {
-		if (clock.since === undefined) return;
-		const timer = setInterval(() => setNow(performance.now()), 250);
-		return () => clearInterval(timer);
-	}, [clock]);
-
 	return (
 		<span className="font-mono text-2xl tabular-nums">
-			{formatDuration(Math.floor(elapsed(clock, now) / 1000), 0)}
+			{formatDuration(Math.floor(useElapsed(clock) / 1000), 0)}
 		</span>
 	);
 }
