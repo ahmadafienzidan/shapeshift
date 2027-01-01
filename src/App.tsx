@@ -40,6 +40,11 @@ const ChecksumPage = lazy(() =>
 		default: module.ChecksumPage,
 	})),
 );
+const PasswordPage = lazy(() =>
+	import("./pages/PasswordPage").then((module) => ({
+		default: module.PasswordPage,
+	})),
+);
 const WatermarkPage = lazy(() =>
 	import("./pages/WatermarkPage").then((module) => ({
 		default: module.WatermarkPage,
@@ -103,10 +108,11 @@ const PAGES: Record<Page | "open", ReactNode> = {
 	pdf: <PdfPage />,
 	markdown: <MarkdownPage />,
 	qr: <QrPage />,
+	password: <PasswordPage />,
+	checksum: <ChecksumPage />,
 	data: <DataPage />,
 	text: <TextPage />,
 	base64: <Base64Page />,
-	checksum: <ChecksumPage />,
 	json: <JsonPage />,
 	diff: <DiffPage />,
 	devtools: <DevToolsPage />,

@@ -13,6 +13,7 @@ import {
 	FolderOpen,
 	GitCompare,
 	Images,
+	KeyRound,
 	LayoutGrid,
 	LockKeyhole,
 	type LucideIcon,
@@ -32,7 +33,7 @@ import {
 } from "lucide-react";
 import type { MetaPage } from "./seo/text";
 
-export type ToolGroup = "images" | "documents" | "data" | "developer";
+export type ToolGroup = "images" | "documents" | "files" | "data" | "developer";
 
 export type Tool = {
 	id: Exclude<MetaPage, "home">;
@@ -160,7 +161,15 @@ export const CHECKSUM_TOOL: Tool = {
 	path: "/checksum",
 	icon: Fingerprint,
 	tile: "bg-electric text-ink",
-	group: "data",
+	group: "files",
+};
+
+export const PASSWORD_TOOL: Tool = {
+	id: "password",
+	path: "/password",
+	icon: KeyRound,
+	tile: "bg-iris text-white",
+	group: "files",
 };
 
 export const MERGE_TOOL: Tool = {
@@ -251,10 +260,11 @@ export const TOOLS: Tool[] = [
 	PDF_TOOL,
 	MARKDOWN_TOOL,
 	QR_TOOL,
+	PASSWORD_TOOL,
+	CHECKSUM_TOOL,
 	DATA_TOOL,
 	TEXT_TOOL,
 	BASE64_TOOL,
-	CHECKSUM_TOOL,
 	JSON_TOOL,
 	DIFF_TOOL,
 	DEVTOOLS_TOOL,
@@ -263,6 +273,7 @@ export const TOOLS: Tool[] = [
 export const TOOL_GROUPS: ToolGroup[] = [
 	"images",
 	"documents",
+	"files",
 	"data",
 	"developer",
 ];

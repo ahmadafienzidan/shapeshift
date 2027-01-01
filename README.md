@@ -201,6 +201,17 @@ A two-pane editor that converts as you type.
 - 2- or 4-space indentation, one-click swap, copy, and download
 - Parse errors are shown inline with the row or position that failed
 
+### 🔑 Password Generator
+
+| Type | Example | Good for |
+| --- | --- | --- |
+| **Random** | `v7#Kd!q2Rz;Wm_8xTfLp` | Password managers; pick the length and characters, and optionally skip look-alikes such as `l`, `1`, and `O` |
+| **Easy to say** | `Kadumo-rinesa-tibalo-47` | Reading aloud or typing on a TV or phone |
+| **PIN** | `048213` | Phones and cards, where wrong guesses are limited |
+
+- Drawn from the browser's secure random generator without modulo bias, with the strength shown in bits
+- Make up to 25 at a time; nothing is saved
+
 ### #️⃣ Checksum
 
 - MD5, SHA-1, SHA-256, and SHA-512, several at once
