@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { pageFromPath } from "../seo/routes";
 import type { Tool } from "../tools";
 
-// The open tab of a tool is in the address, so search and other tools can link
+// The address names the open tab of a tool, so search and other tools can link
 // to one. An address without one, such as the sidebar's, leads back to the tab
 // that was open last.
 export function useMode<Id extends string>(tool: Tool, modes: { id: Id }[]) {
@@ -18,5 +18,12 @@ export function useMode<Id extends string>(tool: Tool, modes: { id: Id }[]) {
 	if (isOpen && linked !== undefined && linked !== mode) setMode(linked);
 
 	const openMode = (next: Id) => setParams({ mode: next }, { replace: true });
+
+	const isUnnamed = isOpen && linked === undefined;
+	const nameMode = useEffectEvent(() => openMode(mode));
+	useEffect(() => {
+		if (isUnnamed) nameMode();
+	}, [isUnnamed]);
+
 	return [mode, openMode] as const;
 }

@@ -81,10 +81,15 @@ it("opens the tab that a link asks for", async () => {
 	expect(openTab()).toBe("protect");
 });
 
-it("puts the chosen tab in the address", async () => {
+it("always names the open tab in the address", async () => {
 	await open("/pdf");
+	expect(search).toBe("?mode=images-to-pdf");
 	await act(() => container.querySelector("button")?.click());
 	expect(openTab()).toBe("sign");
+	expect(search).toBe("?mode=sign");
+	await open("/");
+	expect(search).toBe("");
+	await open("/pdf");
 	expect(search).toBe("?mode=sign");
 });
 
