@@ -34,7 +34,7 @@ No accounts, no file limits, no watermarks. Everything runs on your device.
 | 📴 **Works offline** | After the first visit everything is cached, so every tool keeps working without a connection. Install it as an app from your browser. |
 | 🔎 **Find any tool fast** | Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on Mac) and type in English or Indonesian, e.g. "kompres pdf". |
 | 📌 **Pin your favorites** | Pin the tools you use most and they move to the top of the sidebar and home page. The list is kept in your browser. |
-| 📲 **Share straight to it** | Once installed, Shapeshift shows up in your phone's share sheet and in "Open with" on desktop. Shared images and PDFs open on a page that asks which tool to use. |
+| 📲 **Share straight to it** | Once installed, Shapeshift shows up in your phone's share sheet and in "Open with" on desktop. Shared images, PDFs, and ZIPs open on a page that asks which tool to use. |
 | 🌗 **Dark & light mode** | Deep navy by night, warm cream by day. Follows your system theme, with a one-click toggle. |
 | 🌐 **English & Bahasa Indonesia** | Every page has its own address in both languages (`/compress` and `/id/compress`). Switch from the sidebar; your choice is remembered. |
 | 🗂️ **Nothing lost when you switch** | Files, results, and options stay put when you jump between tools or tabs, until you clear them or reload. |
@@ -201,6 +201,17 @@ A two-pane editor that converts as you type.
 - 2- or 4-space indentation, one-click swap, copy, and download
 - Parse errors are shown inline with the row or position that failed
 
+### 📦 ZIP Files
+
+| Tab | What it does |
+| --- | --- |
+| **Create ZIP** | Pack files and whole folders, keeping their structure, with an optional password |
+| **Open ZIP** | Look inside without unpacking, find a file by name, and take out one file or everything |
+
+- Passwords use AES-256, so locked ZIPs also open in 7-Zip and WinRAR, and theirs open here (including older ZipCrypto archives). As with any ZIP, file names stay visible
+- Send photos or PDFs from inside a ZIP straight to another tool with **Continue with**, without extracting first
+- In Chrome and Edge, everything can be extracted into a folder you choose; it always goes into a new one, so nothing gets overwritten
+
 ### 🔑 Password Generator
 
 | Type | Example | Good for |
@@ -343,6 +354,7 @@ src/
 - [Inter](https://rsms.me/inter/), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed), and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), bundled locally via Fontsource
 - [React Aria Components](https://react-spectrum.adobe.com/react-aria/) for the accessible drop zone and file picker
 - [pdf.js](https://mozilla.github.io/pdf.js/) to render PDF pages and [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (a maintained pdf-lib fork) to build and merge PDFs
+- [zip.js](https://gildas-lormeau.github.io/zip.js/) to create and open password-protected ZIPs
 - [Papa Parse](https://www.papaparse.com) and [yaml](https://eemeli.org/yaml/) for data conversion
 - [qrcode](https://github.com/soldair/node-qrcode) to generate and [jsQR](https://github.com/cozmo/jsQR) to read QR codes
 - [ExifReader](https://github.com/mattiasw/ExifReader) to read photo metadata and [hash-wasm](https://github.com/Daninet/hash-wasm) for streaming checksums

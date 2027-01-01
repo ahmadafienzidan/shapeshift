@@ -23,6 +23,7 @@ const OPENABLE_FILES = {
 	"image/heic": [".heic"],
 	"image/heif": [".heif"],
 	"application/pdf": [".pdf"],
+	"application/zip": [".zip"],
 };
 
 const OPENABLE_TYPES = Object.keys(OPENABLE_FILES);

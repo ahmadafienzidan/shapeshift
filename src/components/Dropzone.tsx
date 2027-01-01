@@ -15,14 +15,18 @@ export type FileKind = {
 export function Dropzone({
 	kind,
 	onFiles,
+	single = false,
 }: {
 	kind: FileKind;
 	onFiles: (files: File[]) => void;
+	single?: boolean;
 }) {
 	const [skipped, setSkipped] = useState(0);
 
 	const accept = (files: File[]) => {
-		const matching = files.filter(kind.matches);
+		const matching = files
+			.filter(kind.matches)
+			.slice(0, single ? 1 : undefined);
 		setSkipped(files.length - matching.length);
 		if (matching.length > 0) onFiles(matching);
 	};
@@ -51,30 +55,32 @@ export function Dropzone({
 				</div>
 				<div className="relative flex flex-col gap-1">
 					<p className="headline text-3xl">
-						<FormattedMessage id="drop.title" />
+						<FormattedMessage id={single ? "drop.titleOne" : "drop.title"} />
 					</p>
 					<p className="eyebrow text-muted">{kind.formats}</p>
 				</div>
 				<div className="relative flex flex-wrap justify-center gap-3">
 					<FileTrigger
-						allowsMultiple
+						allowsMultiple={!single}
 						acceptedFileTypes={kind.accept}
 						onSelect={(list) => accept(Array.from(list ?? []))}
 					>
 						<Button variant="primary" className="font-semibold">
 							<FilePlus size={18} />
-							<FormattedMessage id="drop.files" />
+							<FormattedMessage id={single ? "drop.file" : "drop.files"} />
 						</Button>
 					</FileTrigger>
-					<FileTrigger
-						acceptDirectory
-						onSelect={(list) => accept(Array.from(list ?? []))}
-					>
-						<Button variant="outline" className="font-semibold">
-							<FolderOpen size={18} />
-							<FormattedMessage id="drop.folder" />
-						</Button>
-					</FileTrigger>
+					{!single && (
+						<FileTrigger
+							acceptDirectory
+							onSelect={(list) => accept(Array.from(list ?? []))}
+						>
+							<Button variant="outline" className="font-semibold">
+								<FolderOpen size={18} />
+								<FormattedMessage id="drop.folder" />
+							</Button>
+						</FileTrigger>
+					)}
 				</div>
 			</DropZone>
 			{skipped > 0 && (

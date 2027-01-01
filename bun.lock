@@ -17,6 +17,7 @@
         "@react-aria/utils": "^3.34.1",
         "@tesseract.js-data/eng": "^1.0.0",
         "@tesseract.js-data/ind": "^1.0.0",
+        "@zip.js/zip.js": "2.28.1",
         "diff": "^9.0.0",
         "dompurify": "^3.4.17",
         "exifreader": "^4.48.1",
@@ -655,6 +656,8 @@
     "@vitest/spy": ["@vitest/spy@5.0.4", "", {}, "sha512-MZKk/gSkm2q+ICobMxCpH1mA+cCAWm8WV7UhxlqGjq/sJ3AGc1BqFOs5CRVXxH78wQtme9q/NAAgBquj4AcyMw=="],
 
     "@xmldom/xmldom": ["@xmldom/xmldom@0.9.12", "", {}, "sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A=="],
+
+    "@zip.js/zip.js": ["@zip.js/zip.js@2.28.1", "", {}, "sha512-jjCZcxr1v5T+JqNSJM+/YigC41JRMQmXra97eAlSC3O1hVL0Om25Fs8/iBaHu96s2xEibBM+QHQWaIfbbF4cRA=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 

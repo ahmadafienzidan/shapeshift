@@ -45,6 +45,9 @@ const PasswordPage = lazy(() =>
 		default: module.PasswordPage,
 	})),
 );
+const ZipPage = lazy(() =>
+	import("./pages/ZipPage").then((module) => ({ default: module.ZipPage })),
+);
 const WatermarkPage = lazy(() =>
 	import("./pages/WatermarkPage").then((module) => ({
 		default: module.WatermarkPage,
@@ -108,6 +111,7 @@ const PAGES: Record<Page | "open", ReactNode> = {
 	pdf: <PdfPage />,
 	markdown: <MarkdownPage />,
 	qr: <QrPage />,
+	zip: <ZipPage />,
 	password: <PasswordPage />,
 	checksum: <ChecksumPage />,
 	data: <DataPage />,

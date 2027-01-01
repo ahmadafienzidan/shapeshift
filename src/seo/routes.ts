@@ -18,6 +18,7 @@ export const PAGE_IDS = [
 	"pdf",
 	"markdown",
 	"qr",
+	"zip",
 	"password",
 	"checksum",
 	"data",

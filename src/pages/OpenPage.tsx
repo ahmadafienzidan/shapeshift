@@ -10,6 +10,7 @@ import { useLocalePath } from "../i18n/locale";
 import { IMAGE_KIND, isImage } from "../lib/image";
 import { handOff, takeSharedFiles } from "../lib/incoming";
 import { PDF_KIND } from "../lib/pdfKind";
+import { ZIP_KIND } from "../lib/zipKind";
 import { TARGET_GROUPS, type Target } from "../targets";
 import { OPEN_TOOL } from "../tools";
 
@@ -28,9 +29,10 @@ const stagger = (index: number) =>
 	({ "--delay": `${Math.min(index, 10) * 30}ms` }) as CSSProperties;
 
 const OPENABLE: FileKind = {
-	accept: [...IMAGE_KIND.accept, ...PDF_KIND.accept],
-	matches: (file) => isImage(file) || PDF_KIND.matches(file),
-	formats: `${IMAGE_KIND.formats}, PDF`,
+	accept: [...IMAGE_KIND.accept, ...PDF_KIND.accept, ...ZIP_KIND.accept],
+	matches: (file) =>
+		isImage(file) || PDF_KIND.matches(file) || ZIP_KIND.matches(file),
+	formats: `${IMAGE_KIND.formats}, PDF, ZIP`,
 };
 
 function Targets({

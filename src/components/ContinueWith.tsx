@@ -10,9 +10,13 @@ import { TARGET_GROUPS } from "../targets";
 // re-upload in between.
 export function ContinueWith({
 	files,
+	load = async () => files,
 	isDisabled,
 }: {
 	files: File[];
+	// Produces the files for tools that take those matching `matches`, when
+	// `files` are only stand-ins. Nothing is handed over if it returns undefined.
+	load?: (matches: (file: File) => boolean) => Promise<File[] | undefined>;
 	isDisabled?: boolean;
 }) {
 	const intl = useIntl();
@@ -38,13 +42,14 @@ export function ContinueWith({
 				<Dropdown.Menu
 					aria-label={intl.formatMessage({ id: "continue.label" })}
 					className="max-h-[min(60dvh,24rem)] overflow-y-auto"
-					onAction={(key) => {
-						const target = groups
-							.flatMap((group) => group.targets)
-							.find((candidate) => candidate.id === key);
-						if (!target) return;
-						handOff(files);
-						navigate(localize(target.path));
+					onAction={async (key) => {
+						for (const group of groups) {
+							const target = group.targets.find(({ id }) => id === key);
+							const loaded = target && (await load(group.matches));
+							if (!loaded) continue;
+							handOff(loaded);
+							navigate(localize(target.path));
+						}
 					}}
 				>
 					{groups.map((group) => (

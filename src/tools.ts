@@ -10,6 +10,7 @@ import {
 	Files,
 	FileText,
 	Fingerprint,
+	FolderArchive,
 	FolderOpen,
 	GitCompare,
 	Images,
@@ -19,6 +20,8 @@ import {
 	type LucideIcon,
 	Minimize2,
 	NotebookPen,
+	PackageOpen,
+	PackagePlus,
 	Palette,
 	Proportions,
 	QrCode,
@@ -140,6 +143,23 @@ export const QR_TOOL: Tool = {
 	group: "documents",
 };
 
+export const ZIP_TOOL: Tool = {
+	id: "zip",
+	path: "/zip",
+	icon: FolderArchive,
+	tile: "bg-sun text-ink",
+	group: "files",
+};
+
+export type ZipMode = "create" | "open";
+
+export const ZIP_MODES = [
+	{ id: "create", icon: PackagePlus, labelId: "zip.mode.create" },
+	{ id: "open", icon: PackageOpen, labelId: "zip.mode.open" },
+] satisfies { id: ZipMode; icon: LucideIcon; labelId: string }[];
+
+export const zipModePath = (mode: ZipMode) => `${ZIP_TOOL.path}?mode=${mode}`;
+
 export const DATA_TOOL: Tool = {
 	id: "data",
 	path: "/data",
@@ -260,6 +280,7 @@ export const TOOLS: Tool[] = [
 	PDF_TOOL,
 	MARKDOWN_TOOL,
 	QR_TOOL,
+	ZIP_TOOL,
 	PASSWORD_TOOL,
 	CHECKSUM_TOOL,
 	DATA_TOOL,

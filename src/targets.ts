@@ -1,7 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 import { isImage } from "./lib/image";
 import { PDF_KIND } from "./lib/pdfKind";
-import { PDF_MODES, PDF_TOOL, pdfModePath, QR_TOOL, TOOLS } from "./tools";
+import { ZIP_KIND } from "./lib/zipKind";
+import {
+	PDF_MODES,
+	PDF_TOOL,
+	pdfModePath,
+	QR_TOOL,
+	TOOLS,
+	ZIP_MODES,
+	ZIP_TOOL,
+	zipModePath,
+} from "./tools";
 
 // A tool (or PDF mode) that files can be handed to.
 export type Target = {
@@ -39,7 +49,19 @@ export const PDF_TARGETS = PDF_MODES.filter(
 	(mode) => mode.id !== "images-to-pdf",
 ).map(pdfTarget);
 
+export const ZIP_TARGETS: Target[] = ZIP_MODES.filter(
+	(mode) => mode.id === "open",
+).map((mode) => ({
+	id: `zip-${mode.id}`,
+	path: zipModePath(mode.id),
+	icon: mode.icon,
+	tile: ZIP_TOOL.tile,
+	nameId: mode.labelId,
+	contextId: "tool.zip.name",
+}));
+
 export const TARGET_GROUPS = [
 	{ titleId: "open.images", targets: IMAGE_TARGETS, matches: isImage },
 	{ titleId: "open.pdfs", targets: PDF_TARGETS, matches: PDF_KIND.matches },
+	{ titleId: "open.zips", targets: ZIP_TARGETS, matches: ZIP_KIND.matches },
 ];
