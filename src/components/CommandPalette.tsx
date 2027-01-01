@@ -7,7 +7,7 @@ import { useNavigate } from "react-router";
 import { useLocale, useLocalePath } from "../i18n/locale";
 import { MESSAGES } from "../i18n/messages";
 import { search } from "../lib/search";
-import { PDF_MODES, PDF_TOOL, pdfModePath, TOOLS } from "../tools";
+import { modePath, TOOLS } from "../tools";
 
 type Entry = {
 	id: string;
@@ -42,16 +42,23 @@ function useEntries(): Entry[] {
 			context: here(`nav.group.${tool.group}`),
 			keywords: `${tool.id} ${both(`tool.${tool.id}.description`)}`,
 		})),
-		...PDF_MODES.map((mode) => ({
-			id: `pdf-${mode.id}`,
-			path: pdfModePath(mode.id),
-			icon: mode.icon,
-			tile: PDF_TOOL.tile,
-			name: here(mode.labelId),
-			names: names(mode.labelId),
-			context: here("tool.pdf.name"),
-			keywords: `pdf ${mode.id} ${both("tool.pdf.name")}`,
-		})),
+		...TOOLS.flatMap((tool) => {
+			const toolNames = names(`tool.${tool.id}.name`);
+			return (tool.modes ?? []).map((mode) => ({
+				id: `${tool.id}-${mode.id}`,
+				path: modePath(tool, mode.id),
+				icon: mode.icon,
+				tile: tool.tile,
+				name: here(mode.labelId),
+				// "Trim video" means the Trim tab of Video Tools.
+				names: names(mode.labelId).flatMap((name, index) => [
+					name,
+					`${toolNames[index]} ${name}`,
+				]),
+				context: here(`tool.${tool.id}.name`),
+				keywords: `${tool.id} ${mode.id}`,
+			}));
+		}),
 	];
 }
 

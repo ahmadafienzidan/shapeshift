@@ -1,13 +1,6 @@
 import { Button, Input, Label, TextField } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
-import {
-	ArrowLeftRight,
-	Download,
-	FileCode2,
-	FileDown,
-	type LucideIcon,
-	Type,
-} from "lucide-react";
+import { ArrowLeftRight, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { CopyButton } from "../components/CopyButton";
@@ -26,15 +19,8 @@ import {
 	parseBase64Input,
 } from "../lib/base64";
 import { downloadBlob, formatBytes } from "../lib/files";
-import { BASE64_TOOL } from "../tools";
-
-type Mode = "text" | "encode-file" | "decode-file";
-
-const MODES = [
-	{ id: "text", icon: Type, labelId: "base64.mode.text" },
-	{ id: "encode-file", icon: FileCode2, labelId: "base64.mode.encode-file" },
-	{ id: "decode-file", icon: FileDown, labelId: "base64.mode.decode-file" },
-] satisfies { id: Mode; icon: LucideIcon; labelId: string }[];
+import { useMode } from "../lib/useMode";
+import { BASE64_MODES, BASE64_TOOL, type Base64Mode } from "../tools";
 
 function TextMode({
 	direction,
@@ -302,7 +288,7 @@ function DecodeFileMode() {
 export function Base64Page() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
-	const [mode, setMode] = useState<Mode>("text");
+	const [mode, setMode] = useMode(BASE64_TOOL, BASE64_MODES);
 	const [direction, setDirection] = useState<"encode" | "decode">("encode");
 	const [variant, setVariant] = useState<"standard" | "url">("standard");
 	const [output, setOutput] = useState<"data-uri" | "raw">("data-uri");
@@ -312,11 +298,11 @@ export function Base64Page() {
 			label={t("tool.base64.name")}
 			value={mode}
 			onChange={setMode}
-			modes={MODES}
+			modes={BASE64_MODES}
 		/>
 	);
 
-	const renderMode = (mode: Mode) => {
+	const renderMode = (mode: Base64Mode) => {
 		if (mode === "text") {
 			return (
 				<ToolPage

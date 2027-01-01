@@ -4,10 +4,13 @@ import {
 	Braces,
 	CircleDot,
 	Clapperboard,
+	Clock,
 	Combine,
 	Crop,
 	Droplet,
 	FileCode,
+	FileCode2,
+	FileDown,
 	FileImage,
 	FileJson,
 	Files,
@@ -16,10 +19,12 @@ import {
 	FolderArchive,
 	FolderOpen,
 	GitCompare,
+	ImageIcon,
 	ImagePlay,
 	Images,
 	KeyRound,
 	LayoutGrid,
+	Link2,
 	LockKeyhole,
 	type LucideIcon,
 	Mic,
@@ -33,6 +38,7 @@ import {
 	QrCode,
 	RefreshCcw,
 	ScanEye,
+	ScanLine,
 	ScanText,
 	Scissors,
 	Signature,
@@ -52,13 +58,24 @@ export type ToolGroup =
 	| "data"
 	| "developer";
 
+// A tab of a tool.
+export type ToolMode<Id extends string = string> = {
+	id: Id;
+	icon: LucideIcon;
+	labelId: string;
+};
+
 export type Tool = {
 	id: Exclude<MetaPage, "home">;
 	path: string;
 	icon: LucideIcon;
 	tile: string;
 	group: ToolGroup;
+	modes?: ToolMode[];
 };
+
+export const modePath = (tool: Tool, mode: string) =>
+	`${tool.path}?mode=${mode}`;
 
 export const CONVERT_TOOL: Tool = {
 	id: "convert",
@@ -108,14 +125,6 @@ export const METADATA_TOOL: Tool = {
 	group: "images",
 };
 
-export const VIDEO_TOOL: Tool = {
-	id: "video",
-	path: "/video",
-	icon: Clapperboard,
-	tile: "bg-iris text-white",
-	group: "media",
-};
-
 export type VideoMode = "compress" | "trim" | "audio" | "gif";
 
 export const VIDEO_MODES = [
@@ -123,10 +132,30 @@ export const VIDEO_MODES = [
 	{ id: "trim", icon: Scissors, labelId: "video.mode.trim" },
 	{ id: "audio", icon: AudioLines, labelId: "video.mode.audio" },
 	{ id: "gif", icon: ImagePlay, labelId: "video.mode.gif" },
-] satisfies { id: VideoMode; icon: LucideIcon; labelId: string }[];
+] satisfies ToolMode<VideoMode>[];
 
-export const videoModePath = (mode: VideoMode) =>
-	`${VIDEO_TOOL.path}?mode=${mode}`;
+export const VIDEO_TOOL: Tool = {
+	id: "video",
+	path: "/video",
+	icon: Clapperboard,
+	tile: "bg-iris text-white",
+	group: "media",
+	modes: VIDEO_MODES,
+};
+
+export type RecordMode = "screen" | "camera" | "sound";
+
+const ALL_RECORD_MODES = [
+	{ id: "screen", icon: MonitorUp, labelId: "record.mode.screen" },
+	{ id: "camera", icon: Webcam, labelId: "record.mode.camera" },
+	{ id: "sound", icon: Mic, labelId: "record.mode.sound" },
+] satisfies ToolMode<RecordMode>[];
+
+// Phones cannot share their screen.
+export const RECORD_MODES = ALL_RECORD_MODES.filter(
+	({ id }) =>
+		id !== "screen" || navigator.mediaDevices?.getDisplayMedia !== undefined,
+);
 
 export const RECORD_TOOL: Tool = {
 	id: "record",
@@ -134,25 +163,7 @@ export const RECORD_TOOL: Tool = {
 	icon: CircleDot,
 	tile: "bg-coral text-ink",
 	group: "media",
-};
-
-export type RecordMode = "screen" | "camera" | "sound";
-
-export const RECORD_MODES = [
-	{ id: "screen", icon: MonitorUp, labelId: "record.mode.screen" },
-	{ id: "camera", icon: Webcam, labelId: "record.mode.camera" },
-	{ id: "sound", icon: Mic, labelId: "record.mode.sound" },
-] satisfies { id: RecordMode; icon: LucideIcon; labelId: string }[];
-
-export const recordModePath = (mode: RecordMode) =>
-	`${RECORD_TOOL.path}?mode=${mode}`;
-
-export const PDF_TOOL: Tool = {
-	id: "pdf",
-	path: "/pdf",
-	icon: FileText,
-	tile: "bg-coral text-ink",
-	group: "documents",
+	modes: RECORD_MODES,
 };
 
 export type PdfMode =
@@ -176,9 +187,16 @@ export const PDF_MODES = [
 	{ id: "stamp", icon: Stamp, labelId: "pdf.mode.stamp" },
 	{ id: "sign", icon: Signature, labelId: "pdf.mode.sign" },
 	{ id: "protect", icon: LockKeyhole, labelId: "pdf.mode.protect" },
-] satisfies { id: PdfMode; icon: LucideIcon; labelId: string }[];
+] satisfies ToolMode<PdfMode>[];
 
-export const pdfModePath = (mode: PdfMode) => `${PDF_TOOL.path}?mode=${mode}`;
+export const PDF_TOOL: Tool = {
+	id: "pdf",
+	path: "/pdf",
+	icon: FileText,
+	tile: "bg-coral text-ink",
+	group: "documents",
+	modes: PDF_MODES,
+};
 
 export const MARKDOWN_TOOL: Tool = {
 	id: "markdown",
@@ -188,20 +206,20 @@ export const MARKDOWN_TOOL: Tool = {
 	group: "documents",
 };
 
+export type QrMode = "generate" | "scan";
+
+export const QR_MODES = [
+	{ id: "generate", icon: QrCode, labelId: "qr.mode.generate" },
+	{ id: "scan", icon: ScanLine, labelId: "qr.mode.scan" },
+] satisfies ToolMode<QrMode>[];
+
 export const QR_TOOL: Tool = {
 	id: "qr",
 	path: "/qr",
 	icon: QrCode,
 	tile: "bg-iris text-white",
 	group: "documents",
-};
-
-export const ZIP_TOOL: Tool = {
-	id: "zip",
-	path: "/zip",
-	icon: FolderArchive,
-	tile: "bg-sun text-ink",
-	group: "files",
+	modes: QR_MODES,
 };
 
 export type ZipMode = "create" | "open";
@@ -209,9 +227,16 @@ export type ZipMode = "create" | "open";
 export const ZIP_MODES = [
 	{ id: "create", icon: PackagePlus, labelId: "zip.mode.create" },
 	{ id: "open", icon: PackageOpen, labelId: "zip.mode.open" },
-] satisfies { id: ZipMode; icon: LucideIcon; labelId: string }[];
+] satisfies ToolMode<ZipMode>[];
 
-export const zipModePath = (mode: ZipMode) => `${ZIP_TOOL.path}?mode=${mode}`;
+export const ZIP_TOOL: Tool = {
+	id: "zip",
+	path: "/zip",
+	icon: FolderArchive,
+	tile: "bg-sun text-ink",
+	group: "files",
+	modes: ZIP_MODES,
+};
 
 export const DATA_TOOL: Tool = {
 	id: "data",
@@ -221,12 +246,21 @@ export const DATA_TOOL: Tool = {
 	group: "data",
 };
 
+export type Base64Mode = "text" | "encode-file" | "decode-file";
+
+export const BASE64_MODES = [
+	{ id: "text", icon: Type, labelId: "base64.mode.text" },
+	{ id: "encode-file", icon: FileCode2, labelId: "base64.mode.encode-file" },
+	{ id: "decode-file", icon: FileDown, labelId: "base64.mode.decode-file" },
+] satisfies ToolMode<Base64Mode>[];
+
 export const BASE64_TOOL: Tool = {
 	id: "base64",
 	path: "/base64",
 	icon: Binary,
 	tile: "bg-coral text-ink",
 	group: "data",
+	modes: BASE64_MODES,
 };
 
 export const CHECKSUM_TOOL: Tool = {
@@ -277,12 +311,20 @@ export const TEXT_TOOL: Tool = {
 	group: "data",
 };
 
+export type ColorMode = "convert" | "palette";
+
+export const COLOR_MODES = [
+	{ id: "convert", icon: Palette, labelId: "color.mode.convert" },
+	{ id: "palette", icon: ImageIcon, labelId: "color.mode.palette" },
+] satisfies ToolMode<ColorMode>[];
+
 export const COLOR_TOOL: Tool = {
 	id: "color",
 	path: "/color",
 	icon: Palette,
 	tile: "bg-coral text-ink",
 	group: "images",
+	modes: COLOR_MODES,
 };
 
 export const JSON_TOOL: Tool = {
@@ -301,12 +343,22 @@ export const DIFF_TOOL: Tool = {
 	group: "developer",
 };
 
+export type DevToolsMode = "url" | "jwt" | "uuid" | "timestamp";
+
+export const DEVTOOLS_MODES = [
+	{ id: "url", icon: Link2, labelId: "devtools.mode.url" },
+	{ id: "jwt", icon: KeyRound, labelId: "devtools.mode.jwt" },
+	{ id: "uuid", icon: Fingerprint, labelId: "devtools.mode.uuid" },
+	{ id: "timestamp", icon: Clock, labelId: "devtools.mode.timestamp" },
+] satisfies ToolMode<DevToolsMode>[];
+
 export const DEVTOOLS_TOOL: Tool = {
 	id: "devtools",
 	path: "/devtools",
 	icon: Wrench,
 	tile: "bg-electric text-ink",
 	group: "developer",
+	modes: DEVTOOLS_MODES,
 };
 
 // Not listed with the tools: it is where files shared with or opened in the

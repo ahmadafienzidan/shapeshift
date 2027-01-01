@@ -1,5 +1,4 @@
 import { Chip, Input, Label, TextField } from "@heroui/react";
-import { ImageIcon, type LucideIcon, Palette } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { CopyButton } from "../components/CopyButton";
@@ -22,14 +21,8 @@ import {
 } from "../lib/color";
 import { IMAGE_KIND } from "../lib/image";
 import { useCopy } from "../lib/useCopy";
-import { COLOR_TOOL } from "../tools";
-
-type Mode = "convert" | "palette";
-
-const MODES = [
-	{ id: "convert", icon: Palette, labelId: "color.mode.convert" },
-	{ id: "palette", icon: ImageIcon, labelId: "color.mode.palette" },
-] satisfies { id: Mode; icon: LucideIcon; labelId: string }[];
+import { useMode } from "../lib/useMode";
+import { COLOR_MODES, COLOR_TOOL } from "../tools";
 
 const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 };
 const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
@@ -262,7 +255,7 @@ function PaletteFromImage() {
 
 export function ColorPage() {
 	const intl = useIntl();
-	const [mode, setMode] = useState<Mode>("convert");
+	const [mode, setMode] = useMode(COLOR_TOOL, COLOR_MODES);
 
 	return (
 		<ToolPage
@@ -272,7 +265,7 @@ export function ColorPage() {
 					label={intl.formatMessage({ id: "tool.color.name" })}
 					value={mode}
 					onChange={setMode}
-					modes={MODES}
+					modes={COLOR_MODES}
 				/>
 			}
 		>

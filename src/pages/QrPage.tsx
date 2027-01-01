@@ -1,5 +1,5 @@
 import { Button, Input, Label, TextField } from "@heroui/react";
-import { Download, type LucideIcon, QrCode, ScanLine } from "lucide-react";
+import { Download, QrCode } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { CopyButton } from "../components/CopyButton";
@@ -19,14 +19,8 @@ import {
 	type WifiSecurity,
 	wifiPayload,
 } from "../lib/qr";
-import { QR_TOOL } from "../tools";
-
-type Mode = "generate" | "scan";
-
-const MODES = [
-	{ id: "generate", icon: QrCode, labelId: "qr.mode.generate" },
-	{ id: "scan", icon: ScanLine, labelId: "qr.mode.scan" },
-] satisfies { id: Mode; icon: LucideIcon; labelId: string }[];
+import { useMode } from "../lib/useMode";
+import { QR_MODES, QR_TOOL, type QrMode } from "../tools";
 
 type Content = "text" | "wifi";
 
@@ -252,7 +246,7 @@ function Scanner() {
 export function QrPage() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
-	const [mode, setMode] = useState<Mode>("generate");
+	const [mode, setMode] = useMode(QR_TOOL, QR_MODES);
 	const [content, setContent] = useState<Content>("text");
 	const [foreground, setForeground] = useState("#001e2b");
 	const [background, setBackground] = useState("#ffffff");
@@ -265,11 +259,11 @@ export function QrPage() {
 			label={t("tool.qr.name")}
 			value={mode}
 			onChange={setMode}
-			modes={MODES}
+			modes={QR_MODES}
 		/>
 	);
 
-	const renderMode = (mode: Mode) => {
+	const renderMode = (mode: QrMode) => {
 		if (mode === "scan") {
 			return (
 				<ToolPage tool={QR_TOOL} toolbar={toolbar}>

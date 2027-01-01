@@ -1,12 +1,5 @@
 import { Button, Chip, ToggleButton } from "@heroui/react";
-import {
-	Clock,
-	Fingerprint,
-	KeyRound,
-	Link2,
-	type LucideIcon,
-	RefreshCw,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { CopyButton } from "../components/CopyButton";
@@ -24,16 +17,8 @@ import {
 	relativeTime,
 	uuidV7,
 } from "../lib/devtools";
-import { DEVTOOLS_TOOL } from "../tools";
-
-type Mode = "url" | "jwt" | "uuid" | "timestamp";
-
-const MODES = [
-	{ id: "url", icon: Link2, labelId: "devtools.mode.url" },
-	{ id: "jwt", icon: KeyRound, labelId: "devtools.mode.jwt" },
-	{ id: "uuid", icon: Fingerprint, labelId: "devtools.mode.uuid" },
-	{ id: "timestamp", icon: Clock, labelId: "devtools.mode.timestamp" },
-] satisfies { id: Mode; icon: LucideIcon; labelId: string }[];
+import { useMode } from "../lib/useMode";
+import { DEVTOOLS_MODES, DEVTOOLS_TOOL, type DevToolsMode } from "../tools";
 
 function ValueTable({ rows }: { rows: [ReactNode, string][] }) {
 	return (
@@ -376,7 +361,7 @@ function TimestampMode() {
 export function DevToolsPage() {
 	const intl = useIntl();
 	const t = (id: string) => intl.formatMessage({ id });
-	const [mode, setMode] = useState<Mode>("url");
+	const [mode, setMode] = useMode(DEVTOOLS_TOOL, DEVTOOLS_MODES);
 	const [direction, setDirection] = useState<"encode" | "decode">("encode");
 	const [scope, setScope] = useState<"component" | "full">("component");
 	const [version, setVersion] = useState<"v4" | "v7">("v4");
@@ -388,11 +373,11 @@ export function DevToolsPage() {
 			label={t("tool.devtools.name")}
 			value={mode}
 			onChange={setMode}
-			modes={MODES}
+			modes={DEVTOOLS_MODES}
 		/>
 	);
 
-	const renderMode = (mode: Mode) => {
+	const renderMode = (mode: DevToolsMode) => {
 		if (mode === "url") {
 			return (
 				<ToolPage

@@ -23,13 +23,6 @@ import type { Output } from "../lib/useOutput";
 import { type Clock, useElapsed, useRecorder } from "../lib/useRecorder";
 import { RECORD_MODES, RECORD_TOOL, type RecordMode } from "../tools";
 
-// Phones cannot share their screen.
-const MODES = RECORD_MODES.filter(
-	(mode) =>
-		mode.id !== "screen" ||
-		navigator.mediaDevices?.getDisplayMedia !== undefined,
-);
-
 const ICONS = Object.fromEntries(
 	RECORD_MODES.map((mode) => [mode.id, mode.icon]),
 ) as Record<RecordMode, LucideIcon>;
@@ -379,14 +372,14 @@ function Recorder({ mode, toolbar }: { mode: RecordMode; toolbar: ReactNode }) {
 
 export function RecordPage() {
 	const intl = useIntl();
-	const [mode, setMode] = useMode(RECORD_TOOL, MODES);
+	const [mode, setMode] = useMode(RECORD_TOOL, RECORD_MODES);
 
 	const toolbar = (
 		<ModeTabs
 			label={intl.formatMessage({ id: "tool.record.name" })}
 			value={mode}
 			onChange={setMode}
-			modes={MODES}
+			modes={RECORD_MODES}
 		/>
 	);
 

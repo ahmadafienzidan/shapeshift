@@ -4,17 +4,15 @@ import { AUDIO_KIND, VIDEO_KIND } from "./lib/mediaKind";
 import { PDF_KIND } from "./lib/pdfKind";
 import { ZIP_KIND } from "./lib/zipKind";
 import {
+	modePath,
 	PDF_MODES,
 	PDF_TOOL,
-	pdfModePath,
 	QR_TOOL,
 	TOOLS,
 	VIDEO_MODES,
 	VIDEO_TOOL,
-	videoModePath,
 	ZIP_MODES,
 	ZIP_TOOL,
-	zipModePath,
 } from "./tools";
 
 // A tool (or PDF mode) that files can be handed to.
@@ -29,7 +27,7 @@ export type Target = {
 
 const pdfTarget = (mode: (typeof PDF_MODES)[number]): Target => ({
 	id: `pdf-${mode.id}`,
-	path: pdfModePath(mode.id),
+	path: modePath(PDF_TOOL, mode.id),
 	icon: mode.icon,
 	tile: PDF_TOOL.tile,
 	nameId: mode.labelId,
@@ -54,7 +52,7 @@ const videoTarget = (
 	mode: (typeof VIDEO_MODES)[number],
 ): Target => ({
 	id: `${kind}-${mode.id}`,
-	path: videoModePath(mode.id),
+	path: modePath(VIDEO_TOOL, mode.id),
 	icon: mode.icon,
 	tile: VIDEO_TOOL.tile,
 	nameId: mode.labelId,
@@ -77,7 +75,7 @@ export const ZIP_TARGETS: Target[] = ZIP_MODES.filter(
 	(mode) => mode.id === "open",
 ).map((mode) => ({
 	id: `zip-${mode.id}`,
-	path: zipModePath(mode.id),
+	path: modePath(ZIP_TOOL, mode.id),
 	icon: mode.icon,
 	tile: ZIP_TOOL.tile,
 	nameId: mode.labelId,
