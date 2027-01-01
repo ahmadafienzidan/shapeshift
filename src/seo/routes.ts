@@ -16,6 +16,7 @@ export const PAGE_IDS = [
 	"metadata",
 	"color",
 	"video",
+	"record",
 	"pdf",
 	"markdown",
 	"qr",

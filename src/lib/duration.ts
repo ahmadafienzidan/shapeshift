@@ -6,7 +6,7 @@ export function formatDuration(seconds: number, decimals = 1): string {
 	const minutes = Math.floor(units / (60 * scale)) % 60;
 	const rest = ((units % (60 * scale)) / scale)
 		.toFixed(decimals)
-		.padStart(decimals + 3, "0");
+		.padStart(decimals ? decimals + 3 : 2, "0");
 	return hours > 0
 		? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
 		: `${minutes}:${rest}`;

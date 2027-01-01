@@ -10,7 +10,9 @@ import {
 	type ConversionOptions,
 	type ConversionVideoOptions,
 	canEncodeAudio,
+	EncodedAudioPacketSource,
 	EncodedPacketSink,
+	EncodedVideoPacketSource,
 	FLAC,
 	FlacOutputFormat,
 	getFirstEncodableAudioCodec,
@@ -32,6 +34,8 @@ import {
 	type OutputFormat,
 	QTFF,
 	Quality,
+	StreamTarget,
+	type StreamTargetChunk,
 	type VideoCodec,
 	WAVE,
 	WavOutputFormat,
@@ -56,7 +60,7 @@ const CONTAINERS: [InputFormat, () => OutputFormat][] = [
 ];
 
 async function withInput<T>(
-	file: File,
+	file: Blob,
 	use: (input: Input) => Promise<T>,
 ): Promise<T> {
 	const input = new Input({
@@ -69,6 +73,13 @@ async function withInput<T>(
 	} finally {
 		input.dispose();
 	}
+}
+
+async function sameFormat(input: Input): Promise<OutputFormat> {
+	const inputFormat = await input.getFormat();
+	const container = CONTAINERS.find(([format]) => format === inputFormat);
+	if (!container) throw new Error("media.error.unreadable");
+	return container[1]();
 }
 
 async function convert(
@@ -423,11 +434,9 @@ export function trimMedia(
 ): Promise<Blob> {
 	return withInput(file, async (input) => {
 		const inputFormat = await input.getFormat();
-		const container = CONTAINERS.find(([format]) => format === inputFormat);
-		if (!container) throw new Error("media.error.unreadable");
 		return convert(
 			input,
-			container[1](),
+			await sameFormat(input),
 			{
 				trim: { start, end },
 				copy: exact
@@ -449,6 +458,127 @@ export function trimMedia(
 				},
 				tags: (await input.getPrimaryVideoTrack()) ? {} : songTags,
 			},
+			job,
+		);
+	});
+}
+
+// H.264 repeats its settings, such as the size of the picture, at the start of
+// every key frame. Each piece of a frame comes after its length.
+export function pictureSettings(keyFrame: Uint8Array): string | undefined {
+	const view = new DataView(
+		keyFrame.buffer,
+		keyFrame.byteOffset,
+		keyFrame.byteLength,
+	);
+	for (let start = 4; start < keyFrame.length; ) {
+		const end = start + view.getUint32(start - 4);
+		if ((view.getUint8(start) & 31) === 7) {
+			return keyFrame.subarray(start, end).join();
+		}
+		start = end + 4;
+	}
+}
+
+async function changesSettings(track: InputVideoTrack): Promise<boolean> {
+	if ((await track.getCodec()) !== "avc") return false;
+	const packets = new EncodedPacketSink(track);
+	let packet = await packets.getFirstPacket();
+	const settings = packet && pictureSettings(packet.data);
+	while (packet) {
+		if (pictureSettings(packet.data) !== settings) return true;
+		packet = await packets.getNextKeyPacket(packet);
+	}
+	return false;
+}
+
+// Blobs can move to the disk, so this works for files of many gigabytes.
+function blobTarget() {
+	let blob = new Blob();
+	const target = new StreamTarget(
+		new WritableStream<StreamTargetChunk>({
+			write({ data, position }) {
+				blob = new Blob([
+					blob.slice(0, position),
+					data,
+					blob.slice(position + data.length),
+				]);
+			},
+		}),
+		{ chunked: true },
+	);
+	return { target, read: (type: string) => new Blob([blob], { type }) };
+}
+
+// Copies all packets into a new file of the same format.
+async function repack(
+	input: Input,
+	type: string,
+	{ onProgress, signal }: Job,
+): Promise<Blob> {
+	const { target, read } = blobTarget();
+	const output = new Output({ format: await sameFormat(input), target });
+	const video = await input.getPrimaryVideoTrack();
+	const audio = await input.getPrimaryAudioTrack();
+	const copies: (() => Promise<void>)[] = [];
+
+	const config = await video?.getDecoderConfig();
+	if (video && config) {
+		const source = new EncodedVideoPacketSource(
+			(await video.getCodec()) as VideoCodec,
+		);
+		output.addVideoTrack(source, { rotation: await video.getRotation() });
+		const duration = await video.computeDuration();
+		// Fewer players know "avc3", which only differs when the settings change.
+		const decoderConfig = {
+			...config,
+			codec: config.codec.replace("avc3", "avc1"),
+		};
+		copies.push(async () => {
+			for await (const packet of new EncodedPacketSink(video).packets()) {
+				signal.throwIfAborted();
+				await source.add(packet, { decoderConfig });
+				onProgress(Math.min(1, packet.timestamp / duration));
+			}
+			source.close();
+		});
+	}
+
+	const audioConfig = await audio?.getDecoderConfig();
+	if (audio && audioConfig) {
+		const source = new EncodedAudioPacketSource(
+			(await audio.getCodec()) as AudioCodec,
+		);
+		output.addAudioTrack(source);
+		copies.push(async () => {
+			for await (const packet of new EncodedPacketSink(audio).packets()) {
+				await source.add(packet, { decoderConfig: audioConfig });
+			}
+			source.close();
+		});
+	}
+
+	await output.start();
+	await Promise.all(copies.map((copy) => copy()));
+	await output.finalize();
+	return read(type);
+}
+
+// Browsers write recordings as they go. Some players cannot open the result, or
+// do not know how long it is, so this makes an ordinary file of it.
+export function finishRecording(recorded: Blob, job: Job): Promise<Blob> {
+	return withInput(recorded, async (input) => {
+		const video = await input.getPrimaryVideoTrack();
+		if (!video || !(await changesSettings(video))) {
+			return repack(input, recorded.type, job);
+		}
+		// Most players only read the first settings, so all of it has to be made
+		// again with one encoder and in one size.
+		const encoding = encodeVideo(await measure(video), "original", "mp4");
+		return convert(
+			input,
+			await sameFormat(input),
+			{ video: { ...videoOptions(encoding), fit: "contain" } },
 			job,
 		);
 	});

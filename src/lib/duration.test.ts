@@ -15,6 +15,11 @@ describe("formatDuration", () => {
 		expect(formatDuration(83.546, 2)).toBe("1:23.55");
 	});
 
+	it("can leave them out", () => {
+		expect(formatDuration(65, 0)).toBe("1:05");
+		expect(formatDuration(3605, 0)).toBe("1:00:05");
+	});
+
 	it("carries rounding into the next minute", () => {
 		expect(formatDuration(59.97)).toBe("1:00.0");
 		expect(formatDuration(3599.99)).toBe("1:00:00.0");

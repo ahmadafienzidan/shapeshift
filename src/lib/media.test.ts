@@ -3,6 +3,7 @@ import {
 	encodeVideo,
 	fitSize,
 	frameTimes,
+	pictureSettings,
 	sharpestVideo,
 	type VideoSource,
 } from "./media";
@@ -82,6 +83,26 @@ describe("sharpestVideo", () => {
 	it("stays within the chosen resolution and uses all the data", () => {
 		expect(shortSide(5e6, 720)).toBe(720);
 		expect(sharpestVideo(phone, 1234567.8, options).bitrate).toBe(1234568);
+	});
+});
+
+describe("pictureSettings", () => {
+	// Two pieces, each after its length in four bytes: a delimiter (type 9) and
+	// the settings (type 7).
+	const keyFrame = [0, 0, 0, 2, 9, 240, 0, 0, 0, 3, 0x67, 1, 2];
+
+	it("finds the settings among the pieces of a frame", () => {
+		expect(pictureSettings(new Uint8Array(keyFrame))).toBe("103,1,2");
+	});
+
+	it("reads frames that are part of a larger buffer", () => {
+		const buffer = new Uint8Array([255, 255, ...keyFrame, 255]);
+		expect(pictureSettings(buffer.subarray(2, 15))).toBe("103,1,2");
+	});
+
+	it("returns nothing for frames without them", () => {
+		const frame = new Uint8Array([0, 0, 0, 2, 0x65, 1]);
+		expect(pictureSettings(frame)).toBeUndefined();
 	});
 });
 

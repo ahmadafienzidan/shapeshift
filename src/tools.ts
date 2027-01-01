@@ -2,6 +2,7 @@ import {
 	AudioLines,
 	Binary,
 	Braces,
+	CircleDot,
 	Clapperboard,
 	Combine,
 	Crop,
@@ -21,7 +22,9 @@ import {
 	LayoutGrid,
 	LockKeyhole,
 	type LucideIcon,
+	Mic,
 	Minimize2,
+	MonitorUp,
 	NotebookPen,
 	PackageOpen,
 	PackagePlus,
@@ -36,6 +39,7 @@ import {
 	Sparkle,
 	Stamp,
 	Type,
+	Webcam,
 	Wrench,
 } from "lucide-react";
 import type { MetaPage } from "./seo/text";
@@ -123,6 +127,25 @@ export const VIDEO_MODES = [
 
 export const videoModePath = (mode: VideoMode) =>
 	`${VIDEO_TOOL.path}?mode=${mode}`;
+
+export const RECORD_TOOL: Tool = {
+	id: "record",
+	path: "/record",
+	icon: CircleDot,
+	tile: "bg-coral text-ink",
+	group: "media",
+};
+
+export type RecordMode = "screen" | "camera" | "sound";
+
+export const RECORD_MODES = [
+	{ id: "screen", icon: MonitorUp, labelId: "record.mode.screen" },
+	{ id: "camera", icon: Webcam, labelId: "record.mode.camera" },
+	{ id: "sound", icon: Mic, labelId: "record.mode.sound" },
+] satisfies { id: RecordMode; icon: LucideIcon; labelId: string }[];
+
+export const recordModePath = (mode: RecordMode) =>
+	`${RECORD_TOOL.path}?mode=${mode}`;
 
 export const PDF_TOOL: Tool = {
 	id: "pdf",
@@ -308,6 +331,7 @@ export const TOOLS: Tool[] = [
 	METADATA_TOOL,
 	COLOR_TOOL,
 	VIDEO_TOOL,
+	RECORD_TOOL,
 	PDF_TOOL,
 	MARKDOWN_TOOL,
 	QR_TOOL,

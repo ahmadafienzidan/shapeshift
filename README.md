@@ -171,6 +171,20 @@ Photos carry more than pixels: camera model, the exact time, and often the GPS l
 - Videos lose their tags, including the location phones store in them; songs keep their title and artist
 - Which files can be read and made depends on the browser. Chrome and Edge support the most
 
+### ⏺️ Recorder
+
+| Tab | Records | Options |
+| --- | --- | --- |
+| **Screen** | A tab, a window, or the whole screen (not on phones) | Sound of the tab or computer, and your microphone on top |
+| **Camera** | Your webcam or phone camera, with a preview before you start | Microphone; front or back camera on phones |
+| **Microphone** | Voice notes, interviews, lectures | |
+
+- Saves ordinary **MP4** and **M4A** files that other players can open and seek in, where browsers can write them, and WEBM or OGG elsewhere
+- No time limit and no watermark. Pause whenever you like, and use other tools, tabs, or apps in the meantime
+- The picture keeps one size, even when a shared window is resized or a tab goes full screen
+- The camera turns off as soon as you leave the page, unless it is recording
+- Send a recording straight to Video Tools to trim it, make it smaller, or turn it into a GIF
+
 ### 📄 PDF Tools
 
 Every PDF job in one place:
@@ -327,6 +341,8 @@ Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/dep
 4. **Bundle**: files are processed one by one to keep memory low, and [`fflate`](https://github.com/101arrowz/fflate) zips the results on demand. Duplicate names are renamed automatically (`photo.jpg`, `photo (2).jpg`).
 
 PDF pages are rendered by pdf.js in a Web Worker and exported through the same canvas encoder, while new PDFs are assembled with pdf-lib. PDF → Markdown reads pdf.js's text layer and rebuilds the structure from the position and size of each piece of text.
+
+Recordings are made by the browser's own `MediaRecorder`. A small worker in front of it fits every picture into one size and repeats the last one while nothing moves, and Mediabunny then copies the result into an ordinary file without re-encoding it.
 
 ### Loading and state
 
