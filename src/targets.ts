@@ -4,18 +4,23 @@ import { AUDIO_KIND, VIDEO_KIND } from "./lib/mediaKind";
 import { PDF_KIND } from "./lib/pdfKind";
 import { ZIP_KIND } from "./lib/zipKind";
 import {
+	COLOR_MODES,
+	COLOR_TOOL,
 	modePath,
 	PDF_MODES,
 	PDF_TOOL,
+	QR_MODES,
 	QR_TOOL,
 	TOOLS,
+	type Tool,
+	type ToolMode,
 	VIDEO_MODES,
 	VIDEO_TOOL,
 	ZIP_MODES,
 	ZIP_TOOL,
 } from "./tools";
 
-// A tool (or PDF mode) that files can be handed to.
+// A tool, or one of its tabs, that files can be handed to.
 export type Target = {
 	id: string;
 	path: string;
@@ -25,17 +30,17 @@ export type Target = {
 	contextId?: string;
 };
 
-const pdfTarget = (mode: (typeof PDF_MODES)[number]): Target => ({
-	id: `pdf-${mode.id}`,
-	path: modePath(PDF_TOOL, mode.id),
+const tabTarget = (tool: Tool, mode: ToolMode): Target => ({
+	id: `${tool.id}-${mode.id}`,
+	path: modePath(tool, mode.id),
 	icon: mode.icon,
-	tile: PDF_TOOL.tile,
+	tile: tool.tile,
 	nameId: mode.labelId,
-	contextId: "tool.pdf.name",
+	contextId: `tool.${tool.id}.name`,
 });
 
 export const IMAGE_TARGETS: Target[] = [
-	...[...TOOLS.filter((tool) => tool.group === "images"), QR_TOOL].map(
+	...TOOLS.filter((tool) => tool.group === "images" && !tool.modes).map(
 		(tool) => ({
 			id: tool.id,
 			path: tool.path,
@@ -44,43 +49,37 @@ export const IMAGE_TARGETS: Target[] = [
 			nameId: `tool.${tool.id}.name`,
 		}),
 	),
-	...PDF_MODES.filter((mode) => mode.id === "images-to-pdf").map(pdfTarget),
+	...COLOR_MODES.filter((mode) => mode.id === "palette").map((mode) =>
+		tabTarget(COLOR_TOOL, mode),
+	),
+	...QR_MODES.filter((mode) => mode.id === "scan").map((mode) =>
+		tabTarget(QR_TOOL, mode),
+	),
+	...PDF_MODES.filter((mode) => mode.id === "images-to-pdf").map((mode) =>
+		tabTarget(PDF_TOOL, mode),
+	),
 ];
 
-const videoTarget = (
-	kind: "video" | "audio",
-	mode: (typeof VIDEO_MODES)[number],
-): Target => ({
-	id: `${kind}-${mode.id}`,
-	path: modePath(VIDEO_TOOL, mode.id),
-	icon: mode.icon,
-	tile: VIDEO_TOOL.tile,
-	nameId: mode.labelId,
-	contextId: "tool.video.name",
-});
-
 export const VIDEO_TARGETS = VIDEO_MODES.map((mode) =>
-	videoTarget("video", mode),
+	tabTarget(VIDEO_TOOL, mode),
 );
 
+// Listed below those for videos when there are files of both kinds, so their
+// ids differ.
 export const AUDIO_TARGETS = VIDEO_MODES.filter(
 	(mode) => mode.id === "audio" || mode.id === "trim",
-).map((mode) => videoTarget("audio", mode));
+).map((mode) => ({
+	...tabTarget(VIDEO_TOOL, mode),
+	id: `audio-${mode.id}`,
+}));
 
 export const PDF_TARGETS = PDF_MODES.filter(
 	(mode) => mode.id !== "images-to-pdf",
-).map(pdfTarget);
+).map((mode) => tabTarget(PDF_TOOL, mode));
 
-export const ZIP_TARGETS: Target[] = ZIP_MODES.filter(
-	(mode) => mode.id === "open",
-).map((mode) => ({
-	id: `zip-${mode.id}`,
-	path: modePath(ZIP_TOOL, mode.id),
-	icon: mode.icon,
-	tile: ZIP_TOOL.tile,
-	nameId: mode.labelId,
-	contextId: "tool.zip.name",
-}));
+export const ZIP_TARGETS = ZIP_MODES.filter((mode) => mode.id === "open").map(
+	(mode) => tabTarget(ZIP_TOOL, mode),
+);
 
 export const TARGET_GROUPS = [
 	{ titleId: "open.images", targets: IMAGE_TARGETS, matches: isImage },
