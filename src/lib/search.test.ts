@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { search } from "./search";
+import { closest, search } from "./search";
 
 const ENTRIES = [
 	{ names: ["Image Converter", "Konversi Gambar"], keywords: "heic jpg" },
@@ -50,8 +50,41 @@ describe("search", () => {
 		expect(found("rgb")).toEqual([4]);
 	});
 
+	it("finds the singular of a plural", () => {
+		const entries = [{ names: ["Crop"], keywords: "photo" }];
+		expect(search(entries, "crop photos")).toEqual(entries);
+	});
+
 	it("ranks names starting with the query first", () => {
 		expect(found("gambar")).toEqual([0]);
 		expect(found("im")).toEqual([0, 1, 2]);
+	});
+});
+
+describe("closest", () => {
+	const entries = [
+		{ names: ["PDF Tools"], keywords: "compress pdf for printing" },
+		{ names: ["Compress"], words: "shrink photo", keywords: "" },
+		{ names: ["PDF Tools Compress"], words: "shrink", keywords: "" },
+	];
+	const near = (query: string) =>
+		closest(entries, query).map((entry) => entries.indexOf(entry));
+
+	it("finds what goes by the most words of the query", () => {
+		expect(near("compress pdf for whatsapp")).toEqual([2]);
+		expect(near("how to shrink photos")).toEqual([1]);
+	});
+
+	it("ranks a name above other words", () => {
+		const tools = [
+			{ names: ["Resize"], words: "photo crop", keywords: "" },
+			{ names: ["Crop Photo"], keywords: "" },
+		];
+		expect(closest(tools, "crop photo online")).toEqual([tools[1], tools[0]]);
+	});
+
+	it("finds nothing when too few words are known", () => {
+		expect(near("remove pdf")).toEqual([]);
+		expect(near("compress pdf for whatsapp on my phone")).toEqual([]);
 	});
 });

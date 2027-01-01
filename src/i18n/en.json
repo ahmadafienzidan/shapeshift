@@ -650,6 +650,7 @@
 	"search.label": "Search tools",
 	"search.placeholder": "Search tools, e.g. compress pdf",
 	"search.empty": "No tools match “{query}”.",
+	"search.closest": "Nothing matches exactly. Closest tools:",
 	"tool.open.name": "Open Files",
 	"tool.open.description": "Files shared with Shapeshift or opened with it land here. Pick what to do with them; they stay on your device.",
 	"open.files": "{count, plural, one {# file} other {# files}}",

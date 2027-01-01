@@ -6,7 +6,7 @@ import { createIntl, FormattedMessage, useIntl } from "react-intl";
 import { useNavigate } from "react-router";
 import { useLocale, useLocalePath } from "../i18n/locale";
 import { MESSAGES } from "../i18n/messages";
-import { type Searchable, search } from "../lib/search";
+import { closest, type Searchable, search } from "../lib/search";
 import { SEARCH_WORDS } from "../searchWords";
 import { modePath, TOOLS } from "../tools";
 
@@ -74,7 +74,8 @@ function Search({ onClose }: { onClose: () => void }) {
 	const localize = useLocalePath();
 	const entries = useEntries();
 	const [query, setQuery] = useState("");
-	const results = search(entries, query);
+	const matches = search(entries, query);
+	const results = matches.length > 0 ? matches : closest(entries, query);
 
 	return (
 		<Autocomplete inputValue={query} onInputChange={setQuery}>
@@ -93,6 +94,11 @@ function Search({ onClose }: { onClose: () => void }) {
 					</SearchField.Group>
 				</SearchField>
 			</div>
+			{matches.length === 0 && results.length > 0 && (
+				<p className="px-5 pt-4 text-muted text-sm">
+					<FormattedMessage id="search.closest" />
+				</p>
+			)}
 			<ListBox
 				aria-label={intl.formatMessage({ id: "search.label" })}
 				items={results}

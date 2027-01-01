@@ -40,7 +40,7 @@ export const SEARCH_WORDS: Record<string, string> = {
 	"color-palette": "scheme extract colors photo ambil warna foto",
 	video: "edit",
 	"video-compress":
-		"mov mkv webm mp4 to mp4 webm format reduce shrink smaller size kecilkan perkecil ukuran ubah",
+		"mov mkv webm mp4 to mp4 webm format reduce shrink smaller size kecilkan perkecil ukuran ubah whatsapp wa discord email",
 	"video-trim":
 		"cut shorten split clip part audio mp3 mp4 song ringtone potong pangkas bagian lagu",
 	"video-audio":
@@ -51,7 +51,7 @@ export const SEARCH_WORDS: Record<string, string> = {
 	"record-sound": "voice memo audio sound rekam suara",
 	pdf: "edit",
 	"pdf-images-to-pdf":
-		"jpg jpeg png heic webp photo picture foto gambar to ke jadi pdf",
+		"jpg jpeg png heic webp photo picture foto gambar to ke jadi pdf combine merge gabung satukan",
 	"pdf-pdf-to-images":
 		"pdf to jpg jpeg png webp photo picture ke jadi foto gambar",
 	"pdf-pdf-to-md": "pdf to md text txt copy extract ke jadi teks salin ambil",

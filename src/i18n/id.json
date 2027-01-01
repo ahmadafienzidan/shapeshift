@@ -650,6 +650,7 @@
 	"search.label": "Cari tool",
 	"search.placeholder": "Cari tool, misalnya kompres pdf",
 	"search.empty": "Tidak ada tool yang cocok dengan “{query}”.",
+	"search.closest": "Tidak ada yang persis cocok. Yang paling dekat:",
 	"tool.open.name": "Buka File",
 	"tool.open.description": "File yang dibagikan ke Shapeshift atau dibuka dengannya muncul di sini. Pilih mau diapakan; file tetap di perangkatmu.",
 	"open.files": "{count} file",

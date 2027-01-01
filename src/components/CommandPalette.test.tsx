@@ -94,8 +94,26 @@ it.each([
 	["edit foto", "/crop"],
 	["edit pdf", "/pdf"],
 	["edit video", "/video"],
+	["gabung foto", "/merge"],
+	["gabung foto jadi pdf", "/pdf?mode=images-to-pdf"],
+	["merge photos into pdf", "/pdf?mode=images-to-pdf"],
+	["whatsapp", "/video?mode=compress"],
+	["cara kompres video", "/video?mode=compress"],
+	["kompres video buat wa", "/video?mode=compress"],
+	["cara mengecilkan ukuran foto", "/compress"],
+	["ubah foto iphone ke jpg", "/convert"],
 ])("leads from %j to the right tab", async (query, path) => {
 	await typeIn(query);
 	await act(() => firstResult()?.click());
 	expect(address).toBe(path);
+});
+
+it("says so when it only found something close", async () => {
+	const note = "Nothing matches exactly";
+	await typeIn("compress video");
+	expect(document.body.textContent).not.toContain(note);
+	await typeIn("compress video quickly");
+	expect(document.body.textContent).toContain(note);
+	await typeIn("translate");
+	expect(document.body.textContent).not.toContain(note);
 });
