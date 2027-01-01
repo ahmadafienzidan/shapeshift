@@ -1,9 +1,18 @@
 import { Button, Chip, ProgressBar } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
-import { Archive, Download, FileCheck, FileX, Trash2 } from "lucide-react";
+import {
+	Archive,
+	Check,
+	Copy,
+	Download,
+	FileCheck,
+	FileX,
+	Trash2,
+} from "lucide-react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { createZip, downloadBlob, formatBytes } from "../lib/files";
 import type { BatchItem } from "../lib/useBatch";
+import { useCopy } from "../lib/useCopy";
 import { ContinueWith } from "./ContinueWith";
 
 const STATUS_COLOR = {
@@ -48,6 +57,24 @@ function totalSize(item: BatchItem): number {
 
 function stripExtension(name: string): string {
 	return name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
+}
+
+function CopyText({ blob }: { blob: Blob }) {
+	const intl = useIntl();
+	const { copied, copy } = useCopy();
+	return (
+		<Button
+			isIconOnly
+			variant="outline"
+			size="sm"
+			aria-label={intl.formatMessage({
+				id: copied ? "data.copied" : "data.copy",
+			})}
+			onPress={async () => copy(await blob.text())}
+		>
+			{copied ? <Check size={16} /> : <Copy size={16} />}
+		</Button>
+	);
 }
 
 function QueueRow({
@@ -126,6 +153,9 @@ function QueueRow({
 			>
 				<FormattedMessage id={`queue.status.${item.status}`} />
 			</Chip>
+			{item.results.length === 1 && first?.blob.type.startsWith("text/") && (
+				<CopyText blob={first.blob} />
+			)}
 			{item.results.length === 1 && first && (
 				<a
 					href={first.url}

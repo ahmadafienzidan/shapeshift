@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { IntlProvider } from "react-intl";
 import { MemoryRouter } from "react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../i18n/en.json";
 import { LocaleContext } from "../i18n/locale";
 import type { BatchItem } from "../lib/useBatch";
@@ -25,14 +25,14 @@ const item: BatchItem = {
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 
-const show = (sizesComparable?: boolean) =>
+const show = (sizesComparable?: boolean, items = [item]) =>
 	act(() =>
 		root.render(
 			<LocaleContext value={{ locale: "en", setLocale: () => {} }}>
 				<IntlProvider locale="en" messages={messages}>
 					<MemoryRouter>
 						<FileQueue
-							items={[item]}
+							items={items}
 							onClear={() => {}}
 							zipName="files.zip"
 							sizesComparable={sizesComparable}
@@ -42,6 +42,9 @@ const show = (sizesComparable?: boolean) =>
 			</LocaleContext>,
 		),
 	);
+
+const copyButton = () =>
+	container.querySelector<HTMLButtonElement>('li [aria-label="Copy"]');
 
 beforeEach(() => {
 	container = document.createElement("div");
@@ -61,5 +64,25 @@ describe("FileQueue", () => {
 		const row = container.querySelector("li")?.textContent;
 		expect(row).toContain("→");
 		expect(row).not.toContain("%");
+	});
+
+	it("copies the text of a text result", async () => {
+		const writeText = vi.fn(async () => {});
+		vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+		const blob = new Blob(["# Report"], { type: "text/markdown" });
+		show(false, [
+			{ ...item, results: [{ blob, name: "report.md", url: "blob:x" }] },
+		]);
+		await act(async () => copyButton()?.click());
+		await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("# Report"));
+		vi.unstubAllGlobals();
+	});
+
+	it("offers no copy button for other results", () => {
+		const blob = new Blob(["x"], { type: "application/pdf" });
+		show(true, [
+			{ ...item, results: [{ blob, name: "report.pdf", url: "blob:x" }] },
+		]);
+		expect(copyButton()).toBeNull();
 	});
 });

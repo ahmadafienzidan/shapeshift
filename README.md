@@ -162,7 +162,7 @@ Every PDF job in one place:
 | --- | --- | --- | --- |
 | **Images → PDF** | Any supported image, including HEIC | One PDF, one page per image | Page size (fit image, A4, Letter), margin, quality |
 | **PDF → Images** | One or more PDFs | One image per page, zipped per PDF | PNG, JPG, or WEBP at 72, 150, or 300 DPI |
-| **PDF → Markdown** | One or more PDFs | One `.md` file per PDF | Headings from font sizes, rejoined paragraphs and hyphenated words, bullet and numbered lists; running headers, footers, and page numbers are dropped. Works on PDFs with a text layer, so scans need Image to Text |
+| **PDF → Markdown** | One or more PDFs | One `.md` file per PDF, or copy the text straight from the list | Headings from font sizes, rejoined paragraphs and hyphenated words, bullet and numbered lists; running headers, footers, and page numbers are dropped. Works on PDFs with a text layer, so scans need Image to Text |
 | **Merge PDFs** | Two or more PDFs | One combined PDF | |
 | **Compress** | One or more PDFs | Smaller PDFs | Light, recommended, or strong. *Keep text* shrinks and re-encodes the images inside while text stays selectable; *Flatten pages* turns each page into an image, best for scans. The original is kept if it is already smaller |
 | **Organize pages** | One PDF | A reordered, rotated, or trimmed PDF | Drag to reorder (mouse or keyboard), rotate, delete, or extract the selected pages |
