@@ -115,14 +115,13 @@ export const TARGET_GROUPS = [
 	{ titleId: "open.zips", targets: ZIP_TARGETS, matches: ZIP_KIND.matches },
 	{
 		titleId: "open.json",
-		targets: [JSON_TOOL, DATA_TOOL].map(toolTarget),
+		targets: [toolTarget(JSON_TOOL)],
 		matches: JSON_KIND.matches,
 	},
 	{
 		titleId: "open.data",
 		targets: [toolTarget(DATA_TOOL)],
-		matches: (file: File) =>
-			DATA_KIND.matches(file) && !JSON_KIND.matches(file),
+		matches: DATA_KIND.matches,
 	},
 ];
 

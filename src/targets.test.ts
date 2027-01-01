@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { IMAGE_TARGETS, targetsFor } from "./targets";
+import { IMAGE_TARGETS, TARGET_GROUPS, targetsFor } from "./targets";
 
 it("sends images to the tab that takes them", () => {
 	const paths = IMAGE_TARGETS.map((target) => target.path);
@@ -12,18 +12,25 @@ it("sends images to the tab that takes them", () => {
 });
 
 it.each([
-	["photo.heic", "open.images"],
-	["clip.mov", "open.videos"],
-	["song.mp3", "open.audio"],
-	["scan.pdf", "open.pdfs"],
-	["photos.zip", "open.zips"],
-	["package.json", "open.json"],
-	["contacts.csv", "open.data"],
-	["config.yml", "open.data"],
-])("knows what to do with %s", (name, titleId) => {
+	["photo.heic", ["open.images"]],
+	["clip.mov", ["open.videos"]],
+	["song.mp3", ["open.audio"]],
+	["scan.pdf", ["open.pdfs"]],
+	["photos.zip", ["open.zips"]],
+	["package.json", ["open.json", "open.data"]],
+	["contacts.csv", ["open.data"]],
+	["config.yml", ["open.data"]],
+])("knows what to do with %s", (name, titleIds) => {
 	expect(
 		targetsFor([new File([], name)]).map((group) => group.titleId),
-	).toEqual([titleId, "open.any"]);
+	).toEqual([...titleIds, "open.any"]);
+});
+
+it("lists no target in two groups, which would clash in menus", () => {
+	const ids = TARGET_GROUPS.flatMap(({ targets }) =>
+		targets.map(({ id }) => id),
+	);
+	expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
 });
 
 it("has something for every file", () => {
