@@ -21,7 +21,9 @@ import {
 	detectFormat,
 	SAMPLE,
 } from "../lib/data";
+import { DATA_KIND } from "../lib/dataKind";
 import { collectDropItems, downloadBlob } from "../lib/files";
+import { useIncoming } from "../lib/incoming";
 import { DATA_TOOL } from "../tools";
 
 const FORMATS: { id: DataFormat; label: string }[] = [
@@ -66,6 +68,8 @@ export function DataPage() {
 		if (/\.tsv$/i.test(file.name)) setDelimiter("tab");
 		setInput(await file.text());
 	};
+
+	useIncoming(DATA_KIND.matches, ([file]) => file && load(file));
 
 	const swap = () => {
 		if (!result.error) setInput(result.output);
@@ -142,14 +146,7 @@ export function DataPage() {
 						actions={
 							<>
 								<FileTrigger
-									acceptedFileTypes={[
-										".json",
-										".csv",
-										".tsv",
-										".yaml",
-										".yml",
-										".txt",
-									]}
+									acceptedFileTypes={[...DATA_KIND.accept, ".txt"]}
 									onSelect={(list) => {
 										const file = list?.[0];
 										if (file) load(file);

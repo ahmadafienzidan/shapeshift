@@ -38,7 +38,7 @@ export function Dropzone({
 			<DropZone
 				onDrop={async (event) => accept(await collectDropItems(event.items))}
 				className={({ isDropTarget }) =>
-					`group relative flex flex-col items-center justify-center gap-5 overflow-hidden rounded-xl border border-dashed px-6 py-16 text-center transition-colors ${
+					`group relative flex flex-col items-center justify-center gap-5 overflow-hidden rounded-xl border border-dashed px-6 py-8 text-center sm:py-16 transition-colors ${
 						isDropTarget
 							? "border-electric bg-accent-soft"
 							: "border-border-tertiary bg-surface hover:border-electric/70"
@@ -46,7 +46,7 @@ export function Dropzone({
 				}
 			>
 				<div className="pointer-events-none absolute inset-0 grid-backdrop [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-				<div className="relative grid size-14 place-items-center rounded bg-electric text-ink">
+				<div className="relative hidden size-14 place-items-center rounded bg-electric text-ink sm:grid">
 					<Upload size={24} />
 				</div>
 				<div className="relative flex flex-col gap-1">

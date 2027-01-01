@@ -4,8 +4,8 @@
 
 **Shapeshift your files. Privately, in your browser.**
 
-Convert and compress images, strip photo metadata, generate app icons and QR codes,
-build and split PDFs, format JSON, compare text, and more, without uploading a single byte.
+Convert and compress photos, trim videos, record your screen, merge and sign PDFs,
+create ZIPs and QR codes, format JSON, and more, without uploading a single byte.
 No accounts, no file limits, no watermarks. Everything runs on your device.
 
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
@@ -32,12 +32,13 @@ No accounts, no file limits, no watermarks. Everything runs on your device.
 | 📦 **Built for bulk** | Drop hundreds of files or an entire folder at once, then grab everything in a single ZIP. |
 | ⚡ **No sign-up, no limits** | No accounts, no file-size caps, no watermarks, no queue. Open it and go. |
 | 📴 **Works offline** | After the first visit everything is cached, so every tool keeps working without a connection. Install it as an app from your browser. |
+| 📥 **Start with a file** | Drop any file on the home page and pick from the tools that can use it, so you don't have to find the right tool first. |
 | 🔎 **Find any tool fast** | Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on Mac) and type what you want to do in English or Indonesian, e.g. "pdf to jpg" or "potong video". |
 | 📌 **Pin your favorites** | Pin the tools you use most and they move to the top of the sidebar and home page. The list is kept in your browser. |
 | 📲 **Share straight to it** | Once installed, Shapeshift shows up in your phone's share sheet and in "Open with" on desktop. Shared photos, videos, songs, PDFs, and ZIPs open on a page that asks which tool to use. |
 | 🌗 **Dark & light mode** | Deep navy by night, warm cream by day. Follows your system theme, with a one-click toggle. |
 | 🌐 **English & Bahasa Indonesia** | Every page has its own address in both languages (`/compress` and `/id/compress`). Switch from the sidebar; your choice is remembered. |
-| 🗂️ **Nothing lost when you switch** | Files, results, and options stay put when you jump between tools or tabs, until you clear them or reload. |
+| 🗂️ **Nothing lost when you switch** | Files, results, and options stay put when you jump between tools or tabs, until you clear them or reload. Each tool reopens on the tab you left. |
 
 ## 🧰 Tools
 

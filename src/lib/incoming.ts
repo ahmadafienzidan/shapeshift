@@ -5,8 +5,8 @@ const SHARE_CACHE = "shared-files";
 
 let incoming: File[] = [];
 
-// Files picked on the Open page or handed over by another tool wait here until
-// the chosen tool is shown and takes them.
+// Files picked before their tool, or handed over by another tool, wait here
+// until the chosen tool is shown and takes them.
 export function handOff(files: File[]) {
 	incoming = files;
 }

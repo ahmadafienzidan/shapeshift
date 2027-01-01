@@ -1,6 +1,6 @@
 {
 	"name": "shapeshift",
-	"version": "0.18.0",
+	"version": "0.19.0",
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.15",
 		"@resvg/resvg-js": "^2.6.2",
@@ -19,7 +19,7 @@
 		"vite-plugin-pwa": "^2.0.0",
 		"vitest": "^5.0.4"
 	},
-	"description": "Private, offline-capable toolkit for images, text recognition, photo metadata, icons, PDFs, QR codes, and data formats",
+	"description": "Private, offline-capable toolkit for photos, videos, screen recordings, PDFs, ZIPs, passwords, QR codes, and data formats",
 	"private": true,
 	"scripts": {
 		"dev": "vite",

@@ -21,7 +21,9 @@ import { EDITOR_CLASS, EditorPanel } from "../components/EditorPanel";
 import { JsonCode, JsonTree } from "../components/JsonView";
 import { Segment } from "../components/Segment";
 import { ToolPage } from "../components/ToolPage";
+import { JSON_KIND } from "../lib/dataKind";
 import { collectDropItems, downloadBlob, formatBytes } from "../lib/files";
+import { useIncoming } from "../lib/incoming";
 import { jsonStats, parseJson, sortKeys } from "../lib/json";
 import { JSON_TOOL } from "../tools";
 
@@ -82,6 +84,8 @@ export function JsonPage() {
 	);
 
 	const load = async (file: File) => setInput(await file.text());
+
+	useIncoming(JSON_KIND.matches, ([file]) => file && load(file));
 
 	const errorLine =
 		parsed && !parsed.ok ? input.split("\n")[parsed.error.line - 1] : undefined;
@@ -158,7 +162,7 @@ export function JsonPage() {
 					actions={
 						<>
 							<FileTrigger
-								acceptedFileTypes={[".json", "application/json", ".txt"]}
+								acceptedFileTypes={[...JSON_KIND.accept, ".txt"]}
 								onSelect={(list) => {
 									const file = list?.[0];
 									if (file) load(file);

@@ -1,31 +1,35 @@
-import { buttonVariants } from "@heroui/styles";
 import { ChevronRight } from "lucide-react";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { Link } from "react-router";
 import { Eyebrow } from "../components/Eyebrow";
+import { OpenFiles } from "../components/OpenFiles";
 import { PageMeta } from "../components/PageMeta";
 import { Reveal } from "../components/Reveal";
 import { useLocalePath } from "../i18n/locale";
 import { useFavorites } from "../lib/favorites";
 import { useCycle } from "../lib/motion";
 import {
-	COMPRESS_TOOL,
 	CONVERT_TOOL,
 	TOOL_GROUPS,
 	TOOLS,
 	type Tool,
+	VIDEO_TOOL,
 } from "../tools";
 
 const FORMATS = [
 	"HEIC",
-	"WEBP",
-	"AVIF",
-	"PNG",
 	"JPG",
+	"PNG",
+	"WEBP",
 	"SVG",
-	"ICO",
 	"PDF",
+	"MP4",
+	"MOV",
+	"MP3",
+	"GIF",
+	"ZIP",
+	"MD",
 	"JSON",
 	"CSV",
 	"YAML",
@@ -34,7 +38,9 @@ const FORMATS = [
 
 const CONVERSIONS = [
 	["HEIC → JPG", "4.2 MB → 640 KB"],
+	["MP4 → MP3", "3:42 · 192 kbps"],
 	["PDF → PNG", "12 pages · 300 DPI"],
+	["MOV → MP4", "310 MB → 42 MB"],
 	["JSON → CSV", "2,400 rows"],
 	["SVG → ICO", "16 · 32 · 48 px"],
 	["JPG − GPS", "location removed"],
@@ -193,18 +199,18 @@ function rise(delay: number) {
 }
 
 export function HomePage() {
-	const localize = useLocalePath();
 	const { favorites } = useFavorites();
+	const [files, setFiles] = useState<File[]>([]);
 	return (
 		<div className="flex flex-col gap-24">
 			<PageMeta page="home" />
-			<section className="flex flex-col items-center gap-7 pt-6 text-center lg:pt-12">
+			<section className="flex flex-col items-center gap-5 text-center sm:gap-7 sm:pt-6 lg:pt-12">
 				<div className="animate-rise" style={rise(0)}>
 					<Eyebrow dot>
 						<FormattedMessage id="home.badge" />
 					</Eyebrow>
 				</div>
-				<h1 className="headline max-w-4xl text-balance text-5xl sm:text-7xl lg:text-8xl">
+				<h1 className="headline max-w-4xl text-balance text-4xl sm:text-6xl lg:text-7xl">
 					<span className="block animate-rise" style={rise(100)}>
 						<FormattedMessage id="home.title1" />
 						<span className="block whitespace-nowrap">
@@ -228,29 +234,10 @@ export function HomePage() {
 					<FormattedMessage id="home.subtitle" />
 				</p>
 				<div
-					className="flex animate-rise flex-wrap items-center justify-center gap-6"
+					className="w-full max-w-4xl animate-rise text-left"
 					style={rise(460)}
 				>
-					<Link
-						to={localize(CONVERT_TOOL.path)}
-						className={buttonVariants({
-							variant: "primary",
-							size: "lg",
-							className: "animate-pulse-ring px-8 font-semibold",
-						})}
-					>
-						<FormattedMessage id="home.cta" />
-					</Link>
-					<Link
-						to={localize(COMPRESS_TOOL.path)}
-						className="group flex items-center gap-1 font-semibold"
-					>
-						<FormattedMessage id="home.ctaSecondary" />
-						<ChevronRight
-							size={18}
-							className="transition-transform group-hover:translate-x-1"
-						/>
-					</Link>
+					<OpenFiles files={files} onChange={setFiles} />
 				</div>
 			</section>
 
@@ -267,7 +254,7 @@ export function HomePage() {
 				</div>
 				<div className="flex flex-col gap-4 lg:col-span-2">
 					<ToolSpotlight tool={CONVERT_TOOL} />
-					<ToolSpotlight tool={COMPRESS_TOOL} />
+					<ToolSpotlight tool={VIDEO_TOOL} />
 				</div>
 			</section>
 

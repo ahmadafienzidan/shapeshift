@@ -330,16 +330,6 @@ body {
 	}
 }
 
-@keyframes pulse-ring {
-	0% {
-		box-shadow: 0 0 0 0
-			color-mix(in oklab, var(--color-electric) 60%, transparent);
-	}
-	100% {
-		box-shadow: 0 0 0 10px transparent;
-	}
-}
-
 @utility animate-rise {
 	animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 	animation-delay: var(--delay, 0ms);
@@ -365,10 +355,6 @@ body {
 
 @utility animate-marquee {
 	animation: marquee 40s linear infinite;
-}
-
-@utility animate-pulse-ring {
-	animation: pulse-ring 1.8s ease-out infinite;
 }
 
 .reveal {
@@ -398,8 +384,7 @@ body {
 	.animate-word,
 	.animate-morph,
 	.animate-drift,
-	.animate-marquee,
-	.animate-pulse-ring {
+	.animate-marquee {
 		animation: none;
 	}
 
